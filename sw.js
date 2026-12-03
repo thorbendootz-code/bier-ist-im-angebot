@@ -1,15 +1,15 @@
-const C = "bier-v5";
+const C = "bier-v6";
 const CORE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
+// Netz zuerst: immer die neueste App-Version und Angebote, offline aus dem Cache
 self.addEventListener("fetch", e => {
-  const u = new URL(e.request.url);
   if (e.request.method !== "GET") return;
-  // Angebote immer frisch, offline aus dem Cache
-  if (u.pathname.endsWith("offers.json")) {
-    e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); return r; }).catch(() => caches.match(e.request)));
-    return;
-  }
-  if (u.origin === location.origin) e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+  const u = new URL(e.request.url);
+  if (u.origin !== location.origin && !u.hostname.endsWith("githubusercontent.com")) return;
+  e.respondWith(
+    fetch(e.request).then(r => { if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); } return r; })
+      .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match("index.html")))
+  );
 });
 self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(clients.openWindow("./")); });

@@ -27,6 +27,7 @@
   --accent:#FFB52E; --accentDeep:#FF9F0A; --bar:rgba(22,22,24,.82); --shadow:none; }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--label);
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;
   -webkit-font-smoothing:antialiased;letter-spacing:-.01em}
@@ -358,7 +359,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
   <h3 id="sheetTitle">Dein Bier ist im Angebot!</h3>
   <p id="sheetText"></p>
   <div id="sheetList"></div>
-  <button class="btn" id="sheetGo" style="margin-top:8px">Alle Angebote ansehen</button>
+  <button class="btn" id="sheetGo" style="margin-top:8px">Zu den Angeboten</button>
   <button class="btn ghost" id="sheetClose" style="margin-top:8px">Später</button>
 </div>
 <div class="sheet" id="detail" role="dialog" aria-modal="true">
@@ -662,7 +663,9 @@ function renderNotif(){
 }
 $("#notifRow").addEventListener("click",async()=>{
   if(!canNotify){ toast("Erst zum Home-Bildschirm hinzufügen"); return; }
-  try{ const p=await Notification.requestPermission(); renderNotif(); if(p==="granted") notify("Mitteilungen sind an 🍺","Ab Montag sagen wir dir, wenn dein Bier im Angebot ist."); }catch(e){}
+  if(Notification.permission==="denied"){ toast("Einstellungen → Mitteilungen → Bier Radar erlauben"); return; }
+  if(Notification.permission==="granted"){ notify("🍺 Bier Radar","Mitteilungen sind aktiv."); toast("Mitteilungen sind aktiv ✓"); return; }
+  try{ const p=await Notification.requestPermission(); renderNotif(); if(p==="granted"){ notify("Mitteilungen sind an 🍺","Ab Montag sagen wir dir, wenn dein Bier im Angebot ist."); toast("Mitteilungen aktiviert ✓"); } else toast("Mitteilungen nicht erlaubt"); }catch(e){ toast("Mitteilungen nicht verfügbar"); }
 });
 async function notify(title,body){
   if(!canNotify||Notification.permission!=="granted") return;
@@ -691,7 +694,8 @@ $("#refresh").addEventListener("click",()=>{ haptic(); if(window.claude) toast("
 if(!window.claude){
   setSaveState("Auf diesem iPhone gespeichert.");
   loadStatic();
-  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(()=>renderNotif()).catch(()=>{});
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>{ renderNotif(); try{ r.update(); }catch(e){} }).catch(()=>{});
+  let reloaded=false; const hadCtrl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller); if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(reloaded||!hadCtrl) return; reloaded=true; location.reload(); });
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") loadStatic(); });
 }
 // ---------- Cloud (in Claude) ----------
