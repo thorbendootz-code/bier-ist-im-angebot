@@ -1,4 +1,4 @@
-# Bier ist im Angebot 🍺
+# Bier Radar 🍺
 
 Kleine iPhone-Web-App: Lieblingsbiere auswählen, Märkte und Umkreis einstellen – jeden Montag werden die Prospekte geprüft und `offers.json` aktualisiert.
 

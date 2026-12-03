@@ -1,6 +1,6 @@
 {
-  "name": "Bier ist im Angebot",
-  "short_name": "Bier-Angebot",
+  "name": "Bier Radar",
+  "short_name": "Bier Radar",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
