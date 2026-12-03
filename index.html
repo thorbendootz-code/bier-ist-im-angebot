@@ -182,6 +182,49 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 .kv .row{min-height:44px;font-size:15px}.kv .row span:last-child{margin-left:auto;font-weight:600;text-align:right}
 .bigp{font-size:44px;font-weight:800;letter-spacing:-.03em;text-align:center;margin:4px 0 0}
 .bigp+.o{text-align:center;color:var(--label2);margin-bottom:14px}
+
+/* ---- Apple-Feinschliff ---- */
+:root{--ink:#1d1d1f;--appleBlue:#0071e3}
+@media (prefers-color-scheme: dark){:root{--ink:#f5f5f7;--appleBlue:#2997ff}}
+body{color:var(--ink)}
+h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin:2px 0 18px;text-wrap:balance}
+.eyebrow{text-transform:none;font-size:15px;letter-spacing:-.01em;color:var(--accentDeep);font-weight:600}
+.deal{position:relative;overflow:hidden;border-radius:28px;background:#000;color:#f5f5f7;text-align:center;padding:34px 22px 0;min-height:440px;display:flex;flex-direction:column;align-items:center}
+.deal .glow{position:absolute;left:50%;bottom:-120px;width:520px;height:360px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(255,176,46,.55),rgba(255,140,0,.15) 60%,transparent);pointer-events:none}
+.deal .dk{font-size:15px;font-weight:600;color:#ffb52e;letter-spacing:-.01em}
+.deal .dn{font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.03em;margin:6px 0 8px;text-wrap:balance;max-width:16ch}
+.deal .dp{font-size:19px;line-height:1.35;color:#a1a1a6;letter-spacing:-.01em;max-width:24ch}
+.deal .dbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:20px 0 6px;position:relative;z-index:1}
+.pill{height:40px;padding:0 20px;border-radius:999px;font-size:16px;font-weight:500;background:var(--appleBlue);color:#fff;display:inline-flex;align-items:center;gap:4px;text-decoration:none;letter-spacing:-.01em}
+.pill.line{background:transparent;color:#2997ff;border:1px solid #2997ff}
+.pill[hidden]{display:none}
+.deal .crate{width:min(320px,90%);margin-top:auto;position:relative;filter:drop-shadow(0 20px 30px rgba(0,0,0,.5));animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:22px;margin-top:12px;padding:16px 4px}
+.stats div{text-align:center;padding:0 6px}.stats div+div{border-left:.5px solid var(--sep)}
+.stats b{display:block;font-size:24px;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
+.stats span{display:block;font-size:12px;color:var(--label2);margin-top:2px}
+.offer{border-radius:22px;padding:16px}
+.ava svg{display:block}
+.price .p{font-size:24px;letter-spacing:-.035em}
+.badge{background:transparent;color:var(--red);padding:0;font-size:13px}
+.ghead{text-transform:none;font-size:20px;font-weight:700;color:var(--ink);margin:30px 4px 10px;letter-spacing:-.02em}
+.ghead button{font-size:15px;color:var(--appleBlue)}
+.link{color:var(--appleBlue)}
+.group{border-radius:18px}
+.chip.on{background:var(--ink);color:var(--bg)}
+.seg{margin:22px 0 14px}
+.btn{border-radius:999px;background:var(--appleBlue);color:#fff;font-weight:500}
+.btn.ghost{background:var(--fill);color:var(--appleBlue)}
+.radar .pin{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(232,163,23,.18)}
+/* schwebende Glas-Tab-Leiste (iOS 26) */
+.tabbar{left:12px;right:12px;bottom:calc(8px + env(safe-area-inset-bottom));padding:0;border:.5px solid rgba(255,255,255,.6);border-radius:34px;max-width:440px;margin:0 auto;
+  background:rgba(255,255,255,.66);box-shadow:0 12px 36px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,255,255,.7)}
+@media (prefers-color-scheme: dark){.tabbar{background:rgba(40,40,44,.62);border-color:rgba(255,255,255,.12);box-shadow:0 12px 36px rgba(0,0,0,.5)}}
+.tab{margin:5px;border-radius:28px;padding:6px 0 5px}
+.tab.on{background:rgba(120,120,128,.14)}
+.app{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.toast{border-radius:999px}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -195,19 +238,36 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
   <div class="titlerow"><h1>Bier ist im Angebot</h1>
     <button class="round" id="refresh" aria-label="Aktualisieren"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
   </div>
-  <div class="hero" id="hero">
-    <div class="bubbles" id="bubbles"></div>
-    <div class="k" id="heroK">Deine Biere</div>
-    <div class="big" id="heroBig">–</div>
-    <div class="t" id="heroT">Angebote werden geladen …</div>
-    <div class="m" id="heroM"></div>
-    <svg class="glass" viewBox="0 0 100 120" aria-hidden="true">
-      <path d="M18 28h54v72a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12z" fill="rgba(255,255,255,.55)"/>
-      <path d="M22 44h46v56a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="rgba(201,124,10,.55)"/>
-      <path d="M72 44h8a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-8" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="7"/>
-      <path d="M14 32c0-12 10-18 18-14 4-8 18-10 24-2 8-4 20 0 20 12 4 2 4 10-2 12H18c-6-2-6-8-4-8z" fill="#fff"/>
+  <div class="deal" id="deal">
+    <div class="glow"></div>
+    <div class="dk" id="dealK">Deal der Woche</div>
+    <div class="dn" id="dealN">Bier ist im Angebot.</div>
+    <div class="dp" id="dealP">Angebote werden geladen …</div>
+    <div class="dbtns"><button class="pill" id="dealMore">Mehr erfahren</button><a class="pill line" id="dealMap" target="_blank" rel="noopener">In Karten <span aria-hidden="true">›</span></a></div>
+    <svg class="crate" viewBox="0 0 320 220" aria-hidden="true">
+      <defs>
+        <linearGradient id="cr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a12"/><stop offset="1" stop-color="#1b1309"/></linearGradient>
+        <linearGradient id="cr2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5b3f14"/><stop offset=".5" stop-color="#7a5418"/><stop offset="1" stop-color="#4a3210"/></linearGradient>
+        <linearGradient id="bt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3200"/><stop offset=".35" stop-color="#b86a0c"/><stop offset=".55" stop-color="#e59a2a"/><stop offset="1" stop-color="#6b3a02"/></linearGradient>
+        <linearGradient id="cap" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#c8901c"/></linearGradient>
+        <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".55"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+        <g id="btl"><path d="M-11 70V22c0-10 6-14 6-26v-14h10v14c0 12 6 16 6 26v48z" fill="url(#bt)"/><rect x="-6" y="-26" width="12" height="8" rx="2" fill="url(#cap)"/><rect x="-6" y="8" width="3" height="40" rx="1.5" fill="#fff" opacity=".35"/></g>
+      </defs>
+      <ellipse cx="160" cy="206" rx="150" ry="12" fill="url(#sh)"/>
+      <use href="#btl" x="78" y="48"/><use href="#btl" x="119" y="44"/><use href="#btl" x="160" y="42"/><use href="#btl" x="201" y="44"/><use href="#btl" x="242" y="48"/>
+      <path d="M40 104h240l-8 96H48z" fill="url(#cr)"/>
+      <path d="M40 104h240v26H40z" fill="url(#cr2)"/>
+      <rect x="128" y="111" width="64" height="12" rx="6" fill="#1b1309"/>
+      <path d="M40 104h240" stroke="#ffd27a" stroke-opacity=".35" stroke-width="1.5"/>
+      <text x="160" y="172" text-anchor="middle" font-family="-apple-system,Helvetica,Arial" font-weight="800" font-size="30" fill="#ffd27a" fill-opacity=".9" letter-spacing="2">%</text>
     </svg>
   </div>
+  <div class="stats">
+    <div><b id="stA">–</b><span>Angebote für dich</span></div>
+    <div><b id="stB">–</b><span>größter Rabatt</span></div>
+    <div><b id="stC">–</b><span>Umkreis</span></div>
+  </div>
+  <div hidden><span id="heroK"></span><span id="heroBig"></span><span id="heroT"></span><span id="heroM"></span></div>
   <div class="install" id="install" hidden>
     <img src="apple-touch-icon.png" alt="">
     <div><div class="a">Als App installieren</div><div class="b">Tippe auf <b>Teilen</b> <svg width="13" height="15" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v14M7 8l5-5 5 5M5 13v11h14V13"/></svg> und dann <b>Zum Home-Bildschirm</b>.</div></div>
@@ -380,7 +440,12 @@ const eur=n=> (typeof n==="number"&&isFinite(n)) ? n.toLocaleString("de-DE",{sty
 const initials=n=>{const w=n.replace(/['’]/g,"").split(/\s+/).filter(Boolean);return (w[0][0]+(w[1]?w[1][0]:w[0][1]||"")).toUpperCase();};
 const beerById=id=>BEERS.find(b=>b.id===id);
 const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
-function ava(name,style,big){ const c=(STYLES[style]||STYLES.pils).c; return `<div class="ava" style="background:linear-gradient(145deg,${c[0]},${c[1]})">${esc(initials(name))}</div>`; }
+const GLYPH={bottle:'<path d="M10 2h4v3c0 1.6 2 2.6 2 5v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10c0-2.4 2-3.4 2-5z" fill="#fff"/><rect x="9.5" y="12" width="5" height="5" rx="1" fill="rgba(0,0,0,.18)"/>',
+ glass:'<path d="M8 3h8l-1 17a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2z" fill="#fff"/><path d="M8.6 8h6.8l-.6 11h-5.6z" fill="rgba(0,0,0,.14)"/>',
+ can:'<rect x="7" y="3" width="10" height="18" rx="2.5" fill="#fff"/><rect x="7" y="9" width="10" height="6" fill="rgba(0,0,0,.15)"/>',
+ leaf:'<path d="M10 2h4v3c0 1.6 2 2.6 2 5v11a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V10c0-2.4 2-3.4 2-5z" fill="#fff"/><path d="M12 11.5l1.6 2.4h-1v2.6h-1.2v-2.6h-1z" fill="#1E8FE0"/>'};
+function ava(name,style){ const c=(STYLES[style]||STYLES.pils).c; const g=style==="weizen"?GLYPH.glass:style==="mix"?GLYPH.can:style==="af"?GLYPH.leaf:GLYPH.bottle;
+  return `<div class="ava" title="${esc(name)}" style="background:linear-gradient(160deg,${c[0]},${c[1]})"><svg viewBox="0 0 24 24" width="56%" height="56%" aria-hidden="true">${g}</svg></div>`; }
 const CHECK=`<span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`;
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),1800); }
 function haptic(){ try{ navigator.vibrate&&navigator.vibrate(8);}catch(e){} }
@@ -418,7 +483,22 @@ function offerCard(o){
   const k = offersDoc.items.indexOf(o);
   return `<button class="offer" data-k="${k}" style="width:100%;text-align:left">${inner.replace('</div>\n    <div class="price">', (bestSet.has(o)?'<br><span class="best">★ Bester Preis</span>':'')+'</div>\n    <div class="price">')}</button>`;
 }
-let bestSet=new Set();
+let bestSet=new Set(); let dealOffer=null;
+function renderDeal(){
+  const mine=visibleOffers(false), all=visibleOffers(true);
+  const pool=(mine.length?mine:all).filter(o=>!upcoming(o));
+  dealOffer=pool.slice().sort((a,b)=>(discount(b)||0)-(discount(a)||0))[0]||null;
+  const d=dealOffer;
+  $("#dealK").textContent = d ? (mine.length?"Deal der Woche":"Tipp der Woche") : "Bier ist im Angebot";
+  $("#dealN").textContent = d ? d.beer+"." : "Bald gibt’s Deals.";
+  $("#dealP").textContent = d ? ("Jetzt "+eur(d.price)+(d.regularPrice?" statt "+eur(d.regularPrice):"")+". Bei "+(d.market||marketName(d.marketId))+".") : "Jeden Montag um 6:39 Uhr wird neu geprüft.";
+  $("#dealMore").hidden=!d; const mp=$("#dealMap"); mp.hidden=!d;
+  if(d) mp.href="https://maps.apple.com/?q="+encodeURIComponent(d.market||marketName(d.marketId))+"&near="+encodeURIComponent(d.store||S.place||"Parsau");
+  const mx=Math.max(0,...mine.map(o=>discount(o)||0));
+  $("#stA").textContent = offersDoc&&offersDoc.items ? String(mine.length) : "–";
+  $("#stB").textContent = mx ? "−"+mx+" %" : "–";
+  $("#stC").textContent = (S.radiusKm||25)+" km";
+}
 function computeBest(){
   bestSet=new Set(); const by={};
   for(const o of (offersDoc&&offersDoc.items)||[]){ if(!o.beerId||expired(o)) continue; const v=o.pricePerLiter||(/20\s*×\s*0,5/.test(o.size||"")?o.price/10:null); if(v==null) continue;
@@ -443,7 +523,7 @@ function closeDetail(){ $("#detail").classList.remove("on"); if(!$("#sheet").cla
 
 // ---------- Render ----------
 function renderOffers(){
-  computeBest();
+  computeBest(); renderDeal();
   const mine=visibleOffers(false), all=visibleOffers(true);
   const list = view==="mine"?mine:all;
   const hasDoc = !!(offersDoc && offersDoc.items);
@@ -501,7 +581,7 @@ function renderRadius(){
   const r=S.radiusKm; $("#radius").value=r; $("#radius").style.setProperty("--p",((r-1)/49*100)+"%");
   $("#kmLabel").textContent=r+" km"; $("#kmInline").textContent=r+" km";
   const pct=20+ (r/50)*80; const f=$("#fillc"); f.style.width=pct+"%"; f.style.height=pct+"%";
-  $("#pins").innerHTML=PIN_POS.map(([x,y],i)=>{ const d=Math.hypot(x-50,y-50)/50*100; return `<span class="pin" style="left:${x}%;top:${y}%;opacity:${d<=pct?1:.18}">${i%3?"🛒":"🍺"}</span>`;}).join("");
+  $("#pins").innerHTML=PIN_POS.map(([x,y],i)=>{ const d=Math.hypot(x-50,y-50)/50*100; return `<span class="pin" style="left:${x}%;top:${y}%;opacity:${d<=pct?1:.2}"></span>`;}).join("");
   if(document.activeElement!==$("#place")) $("#place").value=S.place;
   $("#popupSw").classList.toggle("on",S.popup);
 }
@@ -551,7 +631,7 @@ $("#marketLists").addEventListener("click",e=>{
   if(a){ const ids=MARKETS[a.dataset.mall].map(m=>m[0]); const allOn=ids.every(i=>S.markets.includes(i));
     S.markets = allOn ? S.markets.filter(x=>!ids.includes(x)) : [...new Set([...S.markets,...ids])]; save(); renderMarkets(); renderOffers(); }
 });
-$("#radius").addEventListener("input",e=>{ S.radiusKm=+e.target.value; renderRadius(); save(); });
+$("#radius").addEventListener("input",e=>{ S.radiusKm=+e.target.value; renderRadius(); renderDeal(); save(); });
 $("#place").addEventListener("change",e=>{ S.place=e.target.value.trim()||DEFAULTS.place; S.lat=S.lon=null; save(); toast("📍 "+S.place); });
 $("#geoBtn").addEventListener("click",()=>{
   if(!navigator.geolocation){ toast("Standort nicht verfügbar"); return; }
@@ -562,6 +642,7 @@ $("#popupRow").addEventListener("click",()=>{ S.popup=!S.popup; save(); renderRa
 $("#testPopup").addEventListener("click",()=>{ if(offersDoc&&offersDoc.items) maybePopup(true); else toast("Noch keine Angebote geladen"); });
 $("#scrim").addEventListener("click",()=>{closeSheet();closeDetail();}); $("#sheetClose").addEventListener("click",closeSheet);
 $("#detailClose").addEventListener("click",closeDetail);
+$("#dealMore").addEventListener("click",()=>{ if(dealOffer) openDetail(dealOffer); });
 for(const id of ["#offerList","#sheetList"]) $(id).addEventListener("click",e=>{ const c=e.target.closest("[data-k]"); if(!c||!offersDoc) return; const o=offersDoc.items[+c.dataset.k]; if(!o) return; if(id==="#sheetList") closeSheet(); setTimeout(()=>openDetail(o), id==="#sheetList"?250:0); });
 // Installations-Hinweis (iPhone Safari, noch nicht installiert)
 (function(){ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent); const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
@@ -588,7 +669,7 @@ renderNotif();
 $("#sheetGo").addEventListener("click",()=>{ closeSheet(); document.querySelector('.tab[data-t="offers"]').click(); });
 addEventListener("scroll",()=>{ const y=scrollY>40; document.querySelectorAll(".navsmall").forEach(n=>n.classList.toggle("show",y)); },{passive:true});
 // bubbles
-$("#bubbles").innerHTML=Array.from({length:10},(_,i)=>`<span style="left:${55+Math.random()*40}%;bottom:-10px;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;animation-delay:${(Math.random()*6).toFixed(1)}s;animation-duration:${(4+Math.random()*4).toFixed(1)}s"></span>`).join("");
+void Array.from({length:10},(_,i)=>`<span style="left:${55+Math.random()*40}%;bottom:-10px;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;animation-delay:${(Math.random()*6).toFixed(1)}s;animation-duration:${(4+Math.random()*4).toFixed(1)}s"></span>`).join("");
 
 renderAll();
 
