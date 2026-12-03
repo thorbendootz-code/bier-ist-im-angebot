@@ -388,7 +388,7 @@ const BEERS = [
  ["augustiner","Augustiner Lagerbier Hell","hell","München"],["tegernseer","Tegernseer Hell","hell","Tegernsee"],["paulaner-hell","Paulaner Münchner Hell","hell","München"],
  ["spaten","Spaten Münchner Hell","hell","München"],["loewenbraeu","Löwenbräu Original","hell","München"],["hacker","Hacker-Pschorr Münchner Hell","hell","München"],
  ["hofbraeu","Hofbräu Original","hell","München"],["bayreuther","Bayreuther Hell","hell","Bayreuth"],["weltenburger","Weltenburger Hell","hell","Kelheim"],
- ["moenchshof","Mönchshof Original","hell","Kulmbach"],["bueble","Allgäuer Büble Edelbräu","hell","Kempten"],["andechser","Andechser Hell","hell","Andechs"],
+ ["veltins-puelleken","Veltins Pülleken","hell","Meschede","pulleken"],["moenchshof","Mönchshof Original","hell","Kulmbach"],["bueble","Allgäuer Büble Edelbräu","hell","Kempten"],["andechser","Andechser Hell","hell","Andechs"],
  ["erdinger","Erdinger Weißbier","weizen","Erding"],["paulaner","Paulaner Hefe-Weißbier","weizen","München"],["franziskaner","Franziskaner Weissbier","weizen","München"],
  ["schoefferhofer","Schöfferhofer Hefeweizen","weizen","Frankfurt"],["weihenstephaner","Weihenstephaner Hefeweissbier","weizen","Freising"],
  ["maisels","Maisel's Weisse","weizen","Bayreuth"],["benediktiner","Benediktiner Weissbier","weizen","Ettal"],["ayinger","Ayinger Bräuweisse","weizen","Aying"],
@@ -403,7 +403,7 @@ const BEERS = [
  ["estrella","Estrella Galicia","intl","Spanien"],["koestritzer","Köstritzer Schwarzbier","spez","Bad Köstritz"],["frueh","Früh Kölsch","spez","Köln"],
  ["reissdorf","Reissdorf Kölsch","spez","Köln"],["gaffel","Gaffel Kölsch","spez","Köln"],["kilkenny","Kilkenny","spez","Irland"],
  ["kellerbier","Mönchshof Kellerbier","spez","Kulmbach"],["5komma0","5,0 Original","pils","Braunschweig"]
-].map(([id,n,s,o])=>({id,n,s,o}));
+].map(([id,n,s,o,k])=>({id,n,s,o,k}));
 
 const MARKETS = {
  "Supermärkte & Discounter":[
@@ -419,9 +419,10 @@ const allMarketIds = Object.values(MARKETS).flat().map(m=>m[0]);
 const marketName = id => (Object.values(MARKETS).flat().find(m=>m[0]===id)||[0,id])[1];
 
 // ---------- State ----------
-const DEFAULTS = {beers:["hasseroeder","becks","krombacher","veltins","radeberger","erdinger"],custom:[],markets:allMarketIds.slice(),place:"38470 Parsau",radiusKm:25,popup:true,lat:null,lon:null};
-let S = load(); let offersDoc = null; let view="mine", styleFilter="all", q="";
-function load(){ try{ const v=JSON.parse(localStorage.getItem("bier.settings")); if(v) return {...DEFAULTS,...v}; }catch(e){} return {...DEFAULTS}; }
+const DEFAULTS = {beers:["hasseroeder","becks","krombacher","veltins","veltins-puelleken","radeberger","erdinger"],mPuel:true,custom:[],markets:allMarketIds.slice(),place:"38470 Parsau",radiusKm:25,popup:true,lat:null,lon:null};
+let S = migrate(load());
+function migrate(s){ if(!s.mPuel){ s.mPuel=true; if(!s.beers.includes("veltins-puelleken")) s.beers=[...s.beers,"veltins-puelleken"]; try{localStorage.setItem("bier.settings",JSON.stringify(s));}catch(e){} } return s; } let offersDoc = null; let view="mine", styleFilter="all", q="";
+function load(){ try{ const v=JSON.parse(localStorage.getItem("bier.settings")); if(v) return {...DEFAULTS,mPuel:false,...v}; }catch(e){} return {...DEFAULTS}; }
 let db=null, saveT=null;
 function save(){
   try{ localStorage.setItem("bier.settings",JSON.stringify(S)); }catch(e){}
@@ -455,7 +456,7 @@ function isMine(o){
   const ids=new Set(S.beers);
   if(o.beerId && ids.has(o.beerId)) return true;
   const n=norm(o.beer);
-  for(const id of S.beers){ const b=beerById(id); if(!b) continue; const key=norm(b.n.split(" ")[0]); if(key.length>2 && n.includes(key) && styleOk(o,b)) return true; }
+  for(const id of S.beers){ const b=beerById(id); if(!b) continue; const key=b.k||norm(b.n.split(" ")[0]); if(!b.k && /pulleken/.test(n) && !S.beers.includes("veltins-puelleken")) continue; if(key.length>2 && n.includes(key) && styleOk(o,b)) return true; }
   for(const c of S.custom){ const k=norm(c.split(" ")[0]); if(k.length>2 && n.includes(k)) return true; }
   return false;
 }
@@ -700,7 +701,7 @@ if(window.claude) (async()=>{
     try{
       const snap = await db.doc("config/settings").get();
       const d = snap && (typeof snap.data==="function" ? snap.data() : snap);
-      if(d && Array.isArray(d.beers)){ S={...DEFAULTS,...d,custom:d.customBeers||d.custom||[]}; try{localStorage.setItem("bier.settings",JSON.stringify(S));}catch(e){} renderAll(); }
+      if(d && Array.isArray(d.beers)){ const had=!!d.mPuel; S=migrate({...DEFAULTS,...d,mPuel:d.mPuel||false,custom:d.customBeers||d.custom||[]}); if(!had) save(); try{localStorage.setItem("bier.settings",JSON.stringify(S));}catch(e){} renderAll(); }
       else save();
     }catch(e){}
     db.doc("offers/latest").onSnapshot(snap=>{
