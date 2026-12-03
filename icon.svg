@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD978"/><stop offset=".55" stop-color="#F5A91A"/><stop offset="1" stop-color="#D97F06"/></linearGradient>
+<linearGradient id="beer" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC233"/><stop offset="1" stop-color="#E08A00"/></linearGradient>
+<linearGradient id="glass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity=".5"/></linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#bg)"/>
+<circle cx="760" cy="250" r="26" fill="#fff" opacity=".35"/><circle cx="820" cy="360" r="16" fill="#fff" opacity=".3"/><circle cx="210" cy="300" r="20" fill="#fff" opacity=".25"/>
+<g transform="translate(0,20)">
+<path d="M330 330h300v410a60 60 0 0 1-60 60H390a60 60 0 0 1-60-60z" fill="url(#glass)"/>
+<path d="M352 420h256v318a42 42 0 0 1-42 42H394a42 42 0 0 1-42-42z" fill="url(#beer)"/>
+<path d="M630 420h52a70 70 0 0 1 70 70v120a70 70 0 0 1-70 70h-52" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="44" stroke-linecap="round"/>
+<path d="M300 360c-10-70 50-120 110-95 25-55 120-70 160-15 50-30 130-5 125 70 30 15 25 70-15 75H330c-40-5-45-30-30-35z" fill="#fff"/>
+<rect x="395" y="470" width="22" height="250" rx="11" fill="#fff" opacity=".35"/>
+</g>
+<g transform="translate(640,640)"><circle r="150" fill="#FF3B30"/><text x="0" y="52" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-weight="800" font-size="150" fill="#fff">%</text></g>
+</svg>

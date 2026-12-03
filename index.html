@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Bier ist im Angebot</title>
+<meta name="description" content="Deine Lieblingsbiere im Angebot – jeden Montag geprüft.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Bier-Angebot">
+<style>
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --card2:#F2F2F7; --label:#000; --label2:rgba(60,60,67,.6); --label3:rgba(60,60,67,.3);
+  --sep:rgba(60,60,67,.18); --fill:rgba(120,120,128,.12); --fill2:rgba(120,120,128,.2);
+  --accent:#E8A317; --accentDeep:#C97C0A; --green:#34C759; --red:#FF3B30; --blue:#007AFF;
+  --bar:rgba(249,249,249,.82); --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#000; --card:#1C1C1E; --card2:#2C2C2E; --label:#fff; --label2:rgba(235,235,245,.6); --label3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.6); --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.32);
+  --accent:#FFB52E; --accentDeep:#FF9F0A; --bar:rgba(22,22,24,.82); --shadow:none; }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--label);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Inter,system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased;letter-spacing:-.01em}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:110px;padding-top:env(safe-area-inset-top)}
+.view{display:none;padding:0 16px;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Header */
+.navsmall{position:sticky;top:0;z-index:20;height:44px;display:flex;align-items:center;justify-content:center;
+  font-weight:600;font-size:17px;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-bottom:.5px solid var(--sep);opacity:0;transition:opacity .2s;margin:0 -16px;pointer-events:none}
+.navsmall.show{opacity:1}
+.eyebrow{font-size:13px;font-weight:600;color:var(--label2);text-transform:uppercase;letter-spacing:.02em;margin-top:6px}
+h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:.01em;margin:2px 0 14px}
+h2{font-size:22px;font-weight:700;margin:26px 0 10px;letter-spacing:.005em}
+.sub{color:var(--label2);font-size:15px;margin:-8px 0 16px}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;border-radius:22px;padding:20px;color:#2B1700;
+  background:radial-gradient(120% 140% at 100% 0%,#FFE29A 0%,#FFC54D 38%,#F2A20C 100%);box-shadow:0 10px 30px rgba(232,163,23,.28)}
+@media (prefers-color-scheme: dark){.hero{box-shadow:none}}
+.hero .bubbles span{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);animation:rise 6s linear infinite}
+@keyframes rise{from{transform:translateY(40px);opacity:0}20%{opacity:1}to{transform:translateY(-180px);opacity:0}}
+.hero .k{font-size:13px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.03em}
+.hero .big{font-size:44px;font-weight:800;letter-spacing:-.02em;line-height:1;margin:6px 0 4px}
+.hero .t{font-size:17px;font-weight:600}
+.hero .m{font-size:13px;opacity:.75;margin-top:10px;padding-right:92px}
+.hero .glass{position:absolute;right:14px;bottom:-6px;width:92px;opacity:.95}
+
+/* Segmented */
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:18px 0 12px;position:relative}
+.seg button{flex:1;height:30px;font-size:13px;font-weight:500;border-radius:7px;position:relative;z-index:1;transition:color .2s}
+.seg button.on{background:var(--card);box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04);font-weight:600}
+@media (prefers-color-scheme: dark){.seg button.on{background:#636366}}
+
+/* Offer cards */
+.offer{background:var(--card);border-radius:18px;padding:14px;display:flex;gap:14px;align-items:center;margin-bottom:10px;box-shadow:var(--shadow);
+  transition:transform .15s}
+.offer:active{transform:scale(.985)}
+.ava{width:52px;height:52px;border-radius:14px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px;color:#fff;letter-spacing:-.02em;
+  box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+.offer .mid{flex:1;min-width:0}
+.offer .n{font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.offer .d{font-size:13px;color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chipm{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;background:var(--fill);margin-top:7px;margin-right:4px}
+.chipm.up{background:rgba(0,122,255,.12);color:var(--blue)}
+.dot{width:7px;height:7px;border-radius:50%}
+.price{text-align:right;flex:none}
+.price .p{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.price .o{font-size:13px;color:var(--label2);text-decoration:line-through}
+.badge{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:7px;margin-top:4px}
+.mine{position:absolute}
+.empty{text-align:center;color:var(--label2);padding:40px 24px}
+.empty .e{font-size:52px;margin-bottom:8px}
+.empty b{display:block;color:var(--label);font-size:20px;margin-bottom:6px}
+
+/* Grouped lists */
+.group{background:var(--card);border-radius:12px;overflow:hidden;margin-bottom:8px}
+.ghead{font-size:13px;color:var(--label2);text-transform:uppercase;margin:22px 16px 7px;letter-spacing:.02em;display:flex;justify-content:space-between}
+.ghead button{color:var(--accentDeep);text-transform:none;font-size:13px;font-weight:500;letter-spacing:0}
+.gfoot{font-size:13px;color:var(--label2);margin:0 16px 8px;line-height:1.4}
+.row{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:52px;position:relative;width:100%;text-align:left}
+.row+.row::before{content:"";position:absolute;top:0;right:0;left:var(--inset,16px);border-top:.5px solid var(--sep)}
+.row .ava{width:34px;height:34px;border-radius:9px;font-size:12px}
+.row .tx{flex:1;min-width:0;padding:9px 0}
+.row .tx .a{font-size:17px}
+.row .tx .b{font-size:13px;color:var(--label2);margin-top:1px}
+.row:active{background:var(--fill)}
+.check{width:24px;height:24px;border-radius:50%;border:1.6px solid var(--label3);flex:none;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.on>.check,.check.on{background:var(--accent);border-color:var(--accent)}
+.check svg{opacity:0;transform:scale(.5);transition:all .2s}
+.on>.check svg,.check.on svg{opacity:1;transform:none}
+
+/* Switch */
+.sw{width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;transition:background .25s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.3,1.4,.6,1)}
+.sw.on{background:var(--green)}
+.sw.on::after{transform:translateX(20px)}
+
+/* Search */
+.search{display:flex;align-items:center;gap:6px;background:var(--fill);border-radius:10px;height:36px;padding:0 8px;margin-bottom:12px}
+.search input{border:0;background:none;outline:none;flex:1;font-size:17px}
+.search input::placeholder{color:var(--label2)}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 6px;padding:0 16px 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:32px;padding:0 14px;border-radius:16px;background:var(--card);font-size:15px;font-weight:500;box-shadow:var(--shadow);transition:all .2s}
+.chip.on{background:var(--label);color:var(--bg)}
+
+/* Radius */
+.radar{position:relative;aspect-ratio:1;max-width:300px;margin:8px auto 4px}
+.radar .r{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(232,163,23,.35)}
+.radar .fillc{position:absolute;left:50%;top:50%;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(255,197,77,.38),rgba(232,163,23,.14) 70%,rgba(232,163,23,.05));border:2px solid var(--accent);transition:width .25s,height .25s}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(232,163,23,.0),rgba(232,163,23,.22) 12%,transparent 13%);animation:spin 4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.radar .me{position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--blue);border:3px solid #fff;box-shadow:0 0 0 6px rgba(0,122,255,.2)}
+.radar .km{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-weight:700;font-size:15px;background:var(--card);padding:4px 12px;border-radius:20px;box-shadow:var(--shadow)}
+.radar .pin{position:absolute;font-size:16px;transform:translate(-50%,-50%);transition:opacity .3s}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:4px;border-radius:2px;background:linear-gradient(to right,var(--accent) var(--p,50%),var(--fill2) var(--p,50%));outline:none;margin:18px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 .5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.12)}
+.field{border:0;outline:none;background:none;font-size:17px;flex:1;padding:14px 0;min-width:0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;border-radius:14px;font-size:17px;font-weight:600;background:var(--accent);color:#2B1700}
+.btn.ghost{background:var(--fill);color:var(--accentDeep)}
+.link{color:var(--accentDeep);font-weight:500}
+
+/* Tab bar */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bar);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);
+  border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar .in{max-width:560px;margin:0 auto;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;font-size:10px;font-weight:500;color:var(--label2);position:relative}
+.tab svg{width:26px;height:26px}
+.tab.on{color:var(--accentDeep)}
+.tab .cnt{position:absolute;top:3px;left:calc(50% + 6px);background:var(--red);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+
+/* Sheet popup */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:50;opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:560px;margin:0 auto;background:var(--card);border-radius:22px 22px 0 0;padding:8px 20px calc(20px + env(safe-area-inset-bottom));
+  transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.9,.25,1.05)}
+.sheet.on{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 14px}
+.sheet .em{font-size:56px;text-align:center;animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.3) rotate(-20deg)}to{transform:none}}
+.sheet h3{text-align:center;font-size:24px;margin:6px 0 4px}
+.sheet p{text-align:center;color:var(--label2);margin:0 0 16px}
+.sheet .offer{box-shadow:none;background:var(--card2);margin-bottom:8px}
+
+.toast{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-120px);z-index:60;background:var(--card);box-shadow:0 10px 30px rgba(0,0,0,.18);
+  border-radius:24px;padding:10px 18px;font-size:15px;font-weight:600;transition:transform .4s cubic-bezier(.2,.9,.25,1.1);display:flex;gap:8px;align-items:center}
+.toast.on{transform:translate(-50%,0)}
+.info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.info .ic{width:30px;height:30px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.info .a{font-size:15px;font-weight:600}
+.info .b{font-size:13px;color:var(--label2);margin-top:2px;line-height:1.4}
+.src{font-size:12px;color:var(--label2);text-align:center;margin:14px 0 0;line-height:1.5}
+.titlerow{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.titlerow h1{flex:1}
+.round{width:36px;height:36px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--accentDeep);margin-bottom:18px;flex:none}
+.round.spin svg{animation:spin .8s linear infinite}
+.install{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:16px;padding:12px 14px;margin:14px 0 0;box-shadow:var(--shadow)}
+.install img{width:44px;height:44px;border-radius:10px;flex:none}
+.install .a{font-size:15px;font-weight:600}.install .b{font-size:13px;color:var(--label2);margin-top:2px;line-height:1.35}
+.install .x{margin-left:auto;color:var(--label3);font-size:22px;line-height:1;padding:4px}
+.best{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#1E8E3E;background:rgba(52,199,89,.14);padding:3px 8px;border-radius:20px;margin-top:7px}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.dhead .ava{width:64px;height:64px;border-radius:18px;font-size:22px}
+.dhead .n{font-size:22px;font-weight:700;line-height:1.15}.dhead .d{color:var(--label2);font-size:15px;margin-top:3px}
+.kv{background:var(--card2);border-radius:12px;margin-bottom:12px}
+.kv .row{min-height:44px;font-size:15px}.kv .row span:last-child{margin-left:auto;font-weight:600;text-align:right}
+.bigp{font-size:44px;font-weight:800;letter-spacing:-.03em;text-align:center;margin:4px 0 0}
+.bigp+.o{text-align:center;color:var(--label2);margin-bottom:14px}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ANGEBOTE -->
+<section class="view on" id="v-offers">
+  <div class="navsmall">Angebote</div>
+  <div class="eyebrow" id="weekLabel">Diese Woche</div>
+  <div class="titlerow"><h1>Bier ist im Angebot</h1>
+    <button class="round" id="refresh" aria-label="Aktualisieren"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
+  </div>
+  <div class="hero" id="hero">
+    <div class="bubbles" id="bubbles"></div>
+    <div class="k" id="heroK">Deine Biere</div>
+    <div class="big" id="heroBig">–</div>
+    <div class="t" id="heroT">Angebote werden geladen …</div>
+    <div class="m" id="heroM"></div>
+    <svg class="glass" viewBox="0 0 100 120" aria-hidden="true">
+      <path d="M18 28h54v72a12 12 0 0 1-12 12H30a12 12 0 0 1-12-12z" fill="rgba(255,255,255,.55)"/>
+      <path d="M22 44h46v56a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8z" fill="rgba(201,124,10,.55)"/>
+      <path d="M72 44h8a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10h-8" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="7"/>
+      <path d="M14 32c0-12 10-18 18-14 4-8 18-10 24-2 8-4 20 0 20 12 4 2 4 10-2 12H18c-6-2-6-8-4-8z" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="install" id="install" hidden>
+    <img src="apple-touch-icon.png" alt="">
+    <div><div class="a">Als App installieren</div><div class="b">Tippe auf <b>Teilen</b> <svg width="13" height="15" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="vertical-align:-2px"><path d="M12 3v14M7 8l5-5 5 5M5 13v11h14V13"/></svg> und dann <b>Zum Home-Bildschirm</b>.</div></div>
+    <button class="x" id="installX" aria-label="Schließen">×</button>
+  </div>
+  <div class="seg" id="segOffers">
+    <button class="on" data-v="mine">Meine Biere</button>
+    <button data-v="all">Alle Angebote</button>
+  </div>
+  <div id="offerList"></div>
+  <div class="src" id="srcNote"></div>
+</section>
+
+<!-- BIERE -->
+<section class="view" id="v-beers">
+  <div class="navsmall">Biere</div>
+  <div class="eyebrow" id="beerCount">0 ausgewählt</div>
+  <h1>Biere</h1>
+  <div class="search">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--label2)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+    <input id="beerSearch" placeholder="Bier suchen" autocomplete="off">
+  </div>
+  <div class="chips" id="styleChips"></div>
+  <div id="beerLists"></div>
+  <div class="ghead">Eigenes Bier</div>
+  <div class="group"><div class="row"><input class="field" id="customBeer" placeholder="z. B. Wolters Pilsener" maxlength="40"><button class="link" id="addCustom">Hinzufügen</button></div></div>
+  <div class="gfoot">Fehlt deine Sorte? Füge sie hinzu – sie wird montags mitgesucht.</div>
+</section>
+
+<!-- MÄRKTE -->
+<section class="view" id="v-markets">
+  <div class="navsmall">Märkte</div>
+  <div class="eyebrow" id="marketCount">0 aktiv</div>
+  <h1>Märkte</h1>
+  <div id="marketLists"></div>
+</section>
+
+<!-- UMKREIS -->
+<section class="view" id="v-radius">
+  <div class="navsmall">Umkreis</div>
+  <div class="eyebrow">Suche &amp; Hinweise</div>
+  <h1>Umkreis</h1>
+  <div class="radar" id="radar">
+    <div class="r" style="inset:0"></div><div class="r" style="inset:16.6%"></div><div class="r" style="inset:33.3%"></div>
+    <div class="fillc" id="fillc"></div><div class="sweep"></div><div id="pins"></div><div class="me"></div>
+    <div class="km" id="kmLabel">25 km</div>
+  </div>
+  <input type="range" id="radius" min="1" max="50" step="1" value="25" aria-label="Umkreis in Kilometern">
+  <div class="ghead">Standort</div>
+  <div class="group">
+    <div class="row">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--blue)"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+      <input class="field" id="place" placeholder="PLZ oder Ort" maxlength="60">
+    </div>
+    <button class="row" id="geoBtn" style="--inset:48px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--blue)"><path d="M21 3 3 10.5l7.5 3L13.5 21z"/></svg>
+      <span class="link" style="color:var(--blue)">Aktuellen Standort verwenden</span>
+    </button>
+  </div>
+  <div class="gfoot">Märkte im Umkreis von <b id="kmInline">25 km</b> um diesen Ort werden berücksichtigt.</div>
+
+  <div class="ghead">Benachrichtigungen</div>
+  <div class="group">
+    <div class="info">
+      <div class="ic" style="background:var(--red)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M12 22a2.5 2.5 0 0 0 2.5-2.5h-5A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5.5-6.8V3a1.5 1.5 0 0 0-3 0v1.2A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg></div>
+      <div><div class="a">Jeden Montag, 6:39 Uhr</div><div class="b">Die neuen Prospekte werden geprüft. Ist eines deiner Biere reduziert, bekommst du eine Mitteilung und beim Öffnen ein Pop-up.</div></div>
+    </div>
+    <button class="row" id="notifRow"><div class="tx"><div class="a">Mitteilungen</div><div class="b" id="notifState">Auf dem iPhone erst nach „Zum Home-Bildschirm“</div></div><div class="sw" id="notifSw"></div></button>
+    <button class="row" id="popupRow"><div class="tx"><div class="a">Pop-up beim Öffnen</div><div class="b">Zeigt neue Angebote direkt an</div></div><div class="sw on" id="popupSw"></div></button>
+    <button class="row" id="testPopup"><div class="tx"><div class="a link">Pop-up jetzt testen</div></div></button>
+  </div>
+  <div class="gfoot" id="saveState">Einstellungen werden automatisch gespeichert.</div>
+</section>
+</div>
+
+<!-- Tab bar -->
+<nav class="tabbar"><div class="in">
+  <button class="tab on" data-t="offers"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12.6V4.5A1.5 1.5 0 0 1 4.5 3h8.1a1.5 1.5 0 0 1 1.06.44l7.4 7.4a1.5 1.5 0 0 1 0 2.12l-8.1 8.1a1.5 1.5 0 0 1-2.12 0l-7.4-7.4A1.5 1.5 0 0 1 3 12.6zM8 9.5A1.5 1.5 0 1 0 8 6.5a1.5 1.5 0 0 0 0 3z"/></svg>Angebote<span class="cnt" id="tabCnt" hidden></span></button>
+  <button class="tab" data-t="beers"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 7.5c-.6-2.3 1.2-4 3.2-3.4C9 2.7 11 2.3 12.4 3.3c1.6-.9 3.9 0 4.1 2 1.4.4 1.8 2 .9 3V19a3 3 0 0 1-3 3H8.5a3 3 0 0 1-3-3V9c-.4-.4-.6-1-.5-1.5zM17.4 10H19a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 1 19 18h-1.6v-2H19a.5.5 0 0 0 .5-.5v-3A.5.5 0 0 0 19 12h-1.6z"/></svg>Biere</button>
+  <button class="tab" data-t="markets"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 3.5h2.2l2.4 11.3a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.5L21.5 7H6.3l-.6-3A1.5 1.5 0 0 0 4.2 2.5H2.5a1 1 0 0 0 0 2zM9.5 21a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zm8 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/></svg>Märkte</button>
+  <button class="tab" data-t="radius"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Umkreis</button>
+</div></nav>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div class="em">🍺</div>
+  <h3 id="sheetTitle">Bier ist im Angebot!</h3>
+  <p id="sheetText"></p>
+  <div id="sheetList"></div>
+  <button class="btn" id="sheetGo" style="margin-top:8px">Alle Angebote ansehen</button>
+  <button class="btn ghost" id="sheetClose" style="margin-top:8px">Später</button>
+</div>
+<div class="sheet" id="detail" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="detailBody"></div>
+  <button class="btn ghost" id="detailClose" style="margin-top:8px">Fertig</button>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- Katalog ----------
+const STYLES = {
+  pils:{n:"Pils",c:["#F6C343","#E09A0E"]}, hell:{n:"Hell & Lager",c:["#FFD66B","#E8A317"]},
+  weizen:{n:"Weizen",c:["#F2A33A","#C8661B"]}, af:{n:"Alkoholfrei",c:["#5AC8FA","#007AFF"]},
+  mix:{n:"Radler & Mix",c:["#A8E063","#34C759"]}, intl:{n:"International",c:["#34C759","#1E8E3E"]},
+  spez:{n:"Spezialitäten",c:["#A0522D","#5C2E14"]}
+};
+const BEERS = [
+ ["hasseroeder","Hasseröder Premium Pils","pils","Wernigerode"],["becks","Beck's Pils","pils","Bremen"],["krombacher","Krombacher Pils","pils","Kreuztal"],
+ ["veltins","Veltins Pilsener","pils","Meschede"],["warsteiner","Warsteiner Premium","pils","Warstein"],["bitburger","Bitburger Premium Pils","pils","Bitburg"],
+ ["radeberger","Radeberger Pilsner","pils","Radeberg"],["jever","Jever Pilsener","pils","Jever"],["flensburger","Flensburger Pilsener","pils","Flensburg"],
+ ["koenig","König Pilsener","pils","Duisburg"],["holsten","Holsten Pilsener","pils","Hamburg"],["wolters","Wolters Pilsener","pils","Braunschweig"],
+ ["einbecker","Einbecker Brauherren Pils","pils","Einbeck"],["herforder","Herforder Pils","pils","Hiddenhausen"],["wernesgruener","Wernesgrüner Pils","pils","Wernesgrün"],
+ ["feldschloesschen","Feldschlößchen Pilsner","pils","Dresden"],["luebzer","Lübzer Pils","pils","Lübz"],["rothaus","Rothaus Tannenzäpfle","pils","Grafenhausen"],
+ ["berliner","Berliner Pilsner","pils","Berlin"],["kindl","Berliner Kindl Jubiläums-Pilsener","pils","Berlin"],["oettinger","Oettinger Pils","pils","Oettingen"],
+ ["astra","Astra Urtyp","pils","Hamburg"],["stoertebeker","Störtebeker Pilsener","pils","Stralsund"],["diebels","Diebels Alt","spez","Issum"],
+ ["augustiner","Augustiner Lagerbier Hell","hell","München"],["tegernseer","Tegernseer Hell","hell","Tegernsee"],["paulaner-hell","Paulaner Münchner Hell","hell","München"],
+ ["spaten","Spaten Münchner Hell","hell","München"],["loewenbraeu","Löwenbräu Original","hell","München"],["hacker","Hacker-Pschorr Münchner Hell","hell","München"],
+ ["hofbraeu","Hofbräu Original","hell","München"],["bayreuther","Bayreuther Hell","hell","Bayreuth"],["weltenburger","Weltenburger Hell","hell","Kelheim"],
+ ["moenchshof","Mönchshof Original","hell","Kulmbach"],["bueble","Allgäuer Büble Edelbräu","hell","Kempten"],["andechser","Andechser Hell","hell","Andechs"],
+ ["erdinger","Erdinger Weißbier","weizen","Erding"],["paulaner","Paulaner Hefe-Weißbier","weizen","München"],["franziskaner","Franziskaner Weissbier","weizen","München"],
+ ["schoefferhofer","Schöfferhofer Hefeweizen","weizen","Frankfurt"],["weihenstephaner","Weihenstephaner Hefeweissbier","weizen","Freising"],
+ ["maisels","Maisel's Weisse","weizen","Bayreuth"],["benediktiner","Benediktiner Weissbier","weizen","Ettal"],["ayinger","Ayinger Bräuweisse","weizen","Aying"],
+ ["krombacher-af","Krombacher 0,0 %","af","Kreuztal"],["erdinger-af","Erdinger Alkoholfrei","af","Erding"],["becks-blue","Beck's Blue","af","Bremen"],
+ ["clausthaler","Clausthaler Original","af","Frankfurt"],["bitburger-af","Bitburger 0,0 %","af","Bitburg"],["jever-fun","Jever Fun","af","Jever"],
+ ["paulaner-af","Paulaner Weißbier 0,0 %","af","München"],["warsteiner-af","Warsteiner Alkoholfrei","af","Warstein"],
+ ["krombacher-radler","Krombacher Radler","mix","Kreuztal"],["becks-mix","Beck's Lemon / Mix","mix","Bremen"],["mixery","Karlsberg MiXery","mix","Homburg"],
+ ["veltins-v","Veltins V+","mix","Meschede"],["desperados","Desperados","mix","—"],["schoefferhofer-grape","Schöfferhofer Grapefruit","mix","Frankfurt"],
+ ["heineken","Heineken","intl","Niederlande"],["carlsberg","Carlsberg","intl","Dänemark"],["corona","Corona Extra","intl","Mexiko"],
+ ["urquell","Pilsner Urquell","intl","Tschechien"],["budvar","Budweiser Budvar","intl","Tschechien"],["staropramen","Staropramen","intl","Tschechien"],
+ ["grolsch","Grolsch","intl","Niederlande"],["stella","Stella Artois","intl","Belgien"],["guinness","Guinness Draught","intl","Irland"],
+ ["estrella","Estrella Galicia","intl","Spanien"],["koestritzer","Köstritzer Schwarzbier","spez","Bad Köstritz"],["frueh","Früh Kölsch","spez","Köln"],
+ ["reissdorf","Reissdorf Kölsch","spez","Köln"],["gaffel","Gaffel Kölsch","spez","Köln"],["kilkenny","Kilkenny","spez","Irland"],
+ ["kellerbier","Mönchshof Kellerbier","spez","Kulmbach"],["5komma0","5,0 Original","pils","Braunschweig"]
+].map(([id,n,s,o])=>({id,n,s,o}));
+
+const MARKETS = {
+ "Supermärkte & Discounter":[
+  ["rewe","REWE"],["edeka","EDEKA"],["kaufland","Kaufland"],["marktkauf","Marktkauf"],["famila","famila"],["globus","Globus"],
+  ["lidl","Lidl"],["aldi","ALDI Nord"],["penny","Penny"],["netto","Netto Marken-Discount"],["norma","Norma"],["np","NP-Markt"],["combi","combi"],["nahkauf","nahkauf"],["metro","Metro"]],
+ "Getränkemärkte":[
+  ["holab","Hol'ab!"],["trinkgut","trinkgut"],["hoffmann","Getränke Hoffmann"],["fristo","Fristo"],["getraenkeland","Getränkeland"],
+  ["rewe-getraenke","REWE Getränkemarkt"],["edeka-getraenke","EDEKA Getränkemarkt"],["getraenkewelt","Getränkewelt"],["getraenkequelle","Getränke Quelle"],
+  ["logo","Logo Getränke"],["huster","Getränke Huster"],["trinkspare","Trink & Spare"],["orterer","Orterer"]]
+};
+const MKT_COLORS = {rewe:"#CC071E",edeka:"#FDDE00",kaufland:"#E10915",lidl:"#0050AA",aldi:"#00005F",penny:"#CD1414",netto:"#FFE500",holab:"#0B7A3E",trinkgut:"#E30613",hoffmann:"#E2001A",marktkauf:"#1D4B9B",famila:"#E3000B",globus:"#007A3D",fristo:"#004B93"};
+const allMarketIds = Object.values(MARKETS).flat().map(m=>m[0]);
+const marketName = id => (Object.values(MARKETS).flat().find(m=>m[0]===id)||[0,id])[1];
+
+// ---------- State ----------
+const DEFAULTS = {beers:["hasseroeder","becks","krombacher","veltins","radeberger","erdinger"],custom:[],markets:allMarketIds.slice(),place:"38470 Parsau",radiusKm:25,popup:true,lat:null,lon:null};
+let S = load(); let offersDoc = null; let view="mine", styleFilter="all", q="";
+function load(){ try{ const v=JSON.parse(localStorage.getItem("bier.settings")); if(v) return {...DEFAULTS,...v}; }catch(e){} return {...DEFAULTS}; }
+let db=null, saveT=null;
+function save(){
+  try{ localStorage.setItem("bier.settings",JSON.stringify(S)); }catch(e){}
+  clearTimeout(saveT); saveT=setTimeout(async()=>{
+    if(!db) return;
+    try{ await db.doc("config/settings").set({...S,customBeers:S.custom,updatedAt:new Date().toISOString()}); setSaveState("In der Cloud gespeichert – der Montags-Check nutzt diese Auswahl."); }
+    catch(e){ setSaveState("Nur auf diesem Gerät gespeichert."); }
+  },600);
+}
+function setSaveState(t){ document.getElementById("saveState").textContent=t; }
+
+// ---------- Helpers ----------
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const eur=n=> (typeof n==="number"&&isFinite(n)) ? n.toLocaleString("de-DE",{style:"currency",currency:"EUR"}) : "";
+const initials=n=>{const w=n.replace(/['’]/g,"").split(/\s+/).filter(Boolean);return (w[0][0]+(w[1]?w[1][0]:w[0][1]||"")).toUpperCase();};
+const beerById=id=>BEERS.find(b=>b.id===id);
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]/g,"");
+function ava(name,style,big){ const c=(STYLES[style]||STYLES.pils).c; return `<div class="ava" style="background:linear-gradient(145deg,${c[0]},${c[1]})">${esc(initials(name))}</div>`; }
+const CHECK=`<span class="check"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>`;
+function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("on"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("on"),1800); }
+function haptic(){ try{ navigator.vibrate&&navigator.vibrate(8);}catch(e){} }
+
+// ---------- Offer matching ----------
+function isMine(o){
+  const ids=new Set(S.beers);
+  if(o.beerId && ids.has(o.beerId)) return true;
+  const n=norm(o.beer);
+  for(const id of S.beers){ const b=beerById(id); if(!b) continue; const key=norm(b.n.split(" ")[0]); if(key.length>2 && n.includes(key) && styleOk(o,b)) return true; }
+  for(const c of S.custom){ const k=norm(c.split(" ")[0]); if(k.length>2 && n.includes(k)) return true; }
+  return false;
+}
+function styleOk(o,b){ // "Beck's Pils" should not match "Beck's Blue" unless selected
+  const af=/alkoholfrei|0,0|0\.0|blue|fun/i.test(o.beer); return af ? b.s==="af" : b.s!=="af";
+}
+function marketOn(o){ return !o.marketId || S.markets.includes(o.marketId); }
+function discount(o){ return (o.regularPrice && o.price && o.regularPrice>o.price) ? Math.round((1-o.price/o.regularPrice)*100) : null; }
+function upcoming(o){ if(!o.validFrom) return false; return new Date(o.validFrom+"T00:00:00") > new Date(); }
+function expired(o){ if(!o.validTo) return false; return new Date(o.validTo+"T23:59:59") < new Date(); }
+function fmtDate(d){ if(!d) return ""; const x=new Date(d+"T12:00:00"); return x.toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"}); }
+function visibleOffers(all){
+  const items=(offersDoc&&Array.isArray(offersDoc.items))?offersDoc.items:[];
+  return items.filter(o=>!expired(o) && marketOn(o) && (all||isMine(o)))
+    .sort((a,b)=>(isMine(b)-isMine(a)) || ((discount(b)||0)-(discount(a)||0)) || ((a.pricePerLiter||99)-(b.pricePerLiter||99)));
+}
+function offerCard(o){
+  const b = o.beerId && beerById(o.beerId); const style = b ? b.s : (/alkoholfrei|0,0/i.test(o.beer)?"af":/weiß|weiss|weizen/i.test(o.beer)?"weizen":/hell/i.test(o.beer)?"hell":"pils");
+  const d=discount(o); const mc=MKT_COLORS[o.marketId]||"#8E8E93";
+  const meta=[o.size, o.pricePerLiter?eur(o.pricePerLiter)+"/l":""].filter(Boolean).join(" · ");
+  const when = upcoming(o) ? `<span class="chipm up">ab ${esc(fmtDate(o.validFrom))}</span>` : (o.validTo?`<span class="chipm">bis ${esc(fmtDate(o.validTo))}</span>`:"");
+  const inner=`${ava(o.beer,style)}<div class="mid"><div class="n">${esc(o.beer)}</div><div class="d">${esc(meta)}</div>
+    <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${o.store?" · "+esc(o.store):""}</span>${when}</div>
+    <div class="price"><div class="p">${esc(eur(o.price)||o.priceText||"")}</div>${o.regularPrice?`<div class="o">${esc(eur(o.regularPrice))}</div>`:""}${d?`<div class="badge">−${d} %</div>`:""}</div>`;
+  const k = offersDoc.items.indexOf(o);
+  return `<button class="offer" data-k="${k}" style="width:100%;text-align:left">${inner.replace('</div>\n    <div class="price">', (bestSet.has(o)?'<br><span class="best">★ Bester Preis</span>':'')+'</div>\n    <div class="price">')}</button>`;
+}
+let bestSet=new Set();
+function computeBest(){
+  bestSet=new Set(); const by={};
+  for(const o of (offersDoc&&offersDoc.items)||[]){ if(!o.beerId||expired(o)) continue; const v=o.pricePerLiter||(/20\s*×\s*0,5/.test(o.size||"")?o.price/10:null); if(v==null) continue;
+    (by[o.beerId]=by[o.beerId]||[]).push([v,o]); }
+  for(const arr of Object.values(by)) if(arr.length>1){ arr.sort((a,b)=>a[0]-b[0]); bestSet.add(arr[0][1]); }
+}
+function openDetail(o){
+  const b=o.beerId&&beerById(o.beerId); const style=b?b.s:"pils"; const d=discount(o);
+  const place=S.place||"Parsau"; const mname=o.market||marketName(o.marketId);
+  const maps="https://maps.apple.com/?q="+encodeURIComponent(mname)+"&near="+encodeURIComponent(o.store||place);
+  const url = typeof o.url==="string" && o.url.startsWith("https://") ? o.url : null;
+  const rows=[["Markt",mname+(o.store?" · "+o.store:"")],["Gebinde",o.size||"–"],["Preis pro Liter",o.pricePerLiter?eur(o.pricePerLiter):(/20\s*×\s*0,5/.test(o.size||"")?eur(o.price/10):"–")],
+    ["Gültig",(o.validFrom?fmtDate(o.validFrom)+" – ":"")+(o.validTo?fmtDate(o.validTo):"")],["Pfand","zzgl., je nach Gebinde"]];
+  $("#detailBody").innerHTML=`<div class="dhead">${ava(o.beer,style)}<div><div class="n">${esc(o.beer)}</div><div class="d">${esc(b?b.o:"")}</div></div></div>
+    <div class="bigp">${esc(eur(o.price))}</div><div class="o">${o.regularPrice?`statt <s>${esc(eur(o.regularPrice))}</s>`:""}${d?` · <b style="color:var(--red)">−${d} %</b>`:""}${upcoming(o)?" · startet bald":""}</div>
+    <div class="kv">${rows.map(([a,v])=>`<div class="row"><span style="color:var(--label2)">${esc(a)}</span><span>${esc(v)}</span></div>`).join("")}</div>
+    <a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" style="text-decoration:none">In Karten öffnen</a>
+    ${url?`<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Prospekt ansehen</a>`:""}`;
+  $("#scrim").classList.add("on"); $("#detail").classList.add("on"); haptic();
+}
+function closeDetail(){ $("#detail").classList.remove("on"); if(!$("#sheet").classList.contains("on")) $("#scrim").classList.remove("on"); }
+
+// ---------- Render ----------
+function renderOffers(){
+  computeBest();
+  const mine=visibleOffers(false), all=visibleOffers(true);
+  const list = view==="mine"?mine:all;
+  const hasDoc = !!(offersDoc && offersDoc.items);
+  $("#heroBig").textContent = hasDoc ? String(mine.length) : "–";
+  $("#heroT").textContent = !hasDoc ? "Noch keine Angebote geladen" : mine.length===1 ? "Angebot für deine Biere" : "Angebote für deine Biere";
+  if(hasDoc){
+    const chk = offersDoc.checkedAt ? new Date(offersDoc.checkedAt) : null;
+    $("#heroM").textContent = (chk?"Geprüft "+chk.toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"})+" · ":"")+(offersDoc.place||S.place)+" · "+(offersDoc.radiusKm||S.radiusKm)+" km";
+    $("#weekLabel").textContent = offersDoc.week ? offersDoc.week : "Diese Woche";
+  } else $("#heroM").textContent="Der nächste Check läuft am Montag um 6:39 Uhr.";
+  const cnt=$("#tabCnt"); if(mine.length){cnt.hidden=false;cnt.textContent=mine.length;} else cnt.hidden=true;
+  const el=$("#offerList");
+  if(!list.length){
+    el.innerHTML = view==="mine"
+      ? `<div class="empty"><div class="e">${hasDoc?"🫗":"⏳"}</div><b>${hasDoc?"Diese Woche nichts dabei":"Gleich geht's los"}</b>${hasDoc?"Keines deiner Biere ist gerade reduziert. Schau dir „Alle Angebote“ an oder wähle weitere Biere aus.":"Sobald der Montags-Check gelaufen ist, siehst du hier die Angebote."}</div>`
+      : `<div class="empty"><div class="e">🛒</div><b>Keine Angebote</b>In deinen aktiven Märkten wurde nichts gefunden.</div>`;
+  } else {
+    el.innerHTML = list.map(offerCard).join("");
+  }
+  $("#srcNote").textContent = hasDoc && offersDoc.note ? offersDoc.note : "Preise laut Prospekten der Händler, ggf. zzgl. Pfand. Regionale Abweichungen möglich.";
+}
+function renderBeers(){
+  $("#beerCount").textContent = (S.beers.length+S.custom.length)+" ausgewählt";
+  $("#styleChips").innerHTML = [["all","Alle"],["sel","Ausgewählt"],...Object.entries(STYLES).map(([k,v])=>[k,v.n])]
+    .map(([k,n])=>`<button class="chip ${styleFilter===k?"on":""}" data-s="${k}">${esc(n)}</button>`).join("");
+  const nq=norm(q);
+  let html="";
+  if(S.custom.length && (styleFilter==="all"||styleFilter==="sel")){
+    html+=`<div class="ghead">Eigene</div><div class="group">`+S.custom.map((c,i)=>`<div class="row on" style="--inset:62px">${ava(c,"spez")}<div class="tx"><div class="a">${esc(c)}</div></div><button class="link" data-rm="${i}" style="color:var(--red)">Entfernen</button></div>`).join("")+`</div>`;
+  }
+  const groups = styleFilter==="all"||styleFilter==="sel" ? Object.keys(STYLES) : [styleFilter];
+  for(const s of groups){
+    const items=BEERS.filter(b=>b.s===s && (styleFilter!=="sel"||S.beers.includes(b.id)) && (!nq||norm(b.n+b.o).includes(nq)));
+    if(!items.length) continue;
+    const allOn=items.every(b=>S.beers.includes(b.id));
+    html+=`<div class="ghead"><span>${esc(STYLES[s].n)}</span><button data-all="${s}">${allOn?"Keine":"Alle"}</button></div><div class="group">`+
+      items.map(b=>`<button class="row ${S.beers.includes(b.id)?"on":""}" data-b="${b.id}" style="--inset:62px">${ava(b.n,b.s)}<div class="tx"><div class="a">${esc(b.n)}</div><div class="b">${esc(b.o)}</div></div>${CHECK}</button>`).join("")+`</div>`;
+  }
+  if(!html) html=`<div class="empty"><div class="e">🔍</div><b>Kein Treffer</b>Füge die Sorte unten als eigenes Bier hinzu.</div>`;
+  $("#beerLists").innerHTML=html;
+}
+function renderMarkets(){
+  $("#marketCount").textContent = S.markets.length+" von "+allMarketIds.length+" aktiv";
+  let html="";
+  for(const [g,items] of Object.entries(MARKETS)){
+    const allOn=items.every(m=>S.markets.includes(m[0]));
+    html+=`<div class="ghead"><span>${esc(g)}</span><button data-mall="${esc(g)}">${allOn?"Alle aus":"Alle an"}</button></div><div class="group">`+
+      items.map(([id,n])=>`<button class="row" data-m="${id}" style="--inset:58px"><div class="ava" style="width:30px;height:30px;border-radius:8px;font-size:11px;background:${MKT_COLORS[id]||"#8E8E93"};color:${["edeka","netto"].includes(id)?"#1a1a1a":"#fff"}">${esc(initials(n))}</div><div class="tx"><div class="a">${esc(n)}</div></div><div class="sw ${S.markets.includes(id)?"on":""}"></div></button>`).join("")+`</div>`;
+  }
+  html+=`<div class="gfoot">Nur aktive Märkte werden montags durchsucht und in den Angeboten angezeigt.</div>`;
+  $("#marketLists").innerHTML=html;
+}
+const PIN_POS=[[30,28],[70,35],[58,72],[22,62],[80,64],[44,18],[38,84],[86,46],[14,40],[64,12]];
+function renderRadius(){
+  const r=S.radiusKm; $("#radius").value=r; $("#radius").style.setProperty("--p",((r-1)/49*100)+"%");
+  $("#kmLabel").textContent=r+" km"; $("#kmInline").textContent=r+" km";
+  const pct=20+ (r/50)*80; const f=$("#fillc"); f.style.width=pct+"%"; f.style.height=pct+"%";
+  $("#pins").innerHTML=PIN_POS.map(([x,y],i)=>{ const d=Math.hypot(x-50,y-50)/50*100; return `<span class="pin" style="left:${x}%;top:${y}%;opacity:${d<=pct?1:.18}">${i%3?"🛒":"🍺"}</span>`;}).join("");
+  if(document.activeElement!==$("#place")) $("#place").value=S.place;
+  $("#popupSw").classList.toggle("on",S.popup);
+}
+function renderAll(){ renderOffers(); renderBeers(); renderMarkets(); renderRadius(); }
+
+// ---------- Popup ----------
+function maybePopup(force){
+  if(!offersDoc||!offersDoc.items) return;
+  const mine=visibleOffers(false);
+  const stamp=offersDoc.checkedAt||offersDoc.week||"";
+  let seen=""; try{ seen=localStorage.getItem("bier.seen")||""; }catch(e){}
+  if(!force && (!S.popup || !mine.length || seen===stamp)) return;
+  const show = mine.length?mine:visibleOffers(true);
+  $("#sheetTitle").textContent = mine.length ? "Bier ist im Angebot!" : "Diese Woche im Angebot";
+  $("#sheetText").textContent = mine.length ? (mine.length===1?"1 Angebot für deine Biere diese Woche.":mine.length+" Angebote für deine Biere diese Woche.") : "Keines deiner Biere – aber das hier lohnt sich.";
+  $("#sheetList").innerHTML = show.slice(0,3).map(offerCard).join("");
+  $("#scrim").classList.add("on"); $("#sheet").classList.add("on");
+  if(!force && mine.length) notify("🍺 Bier ist im Angebot!", mine.slice(0,3).map(o=>o.beer+" "+eur(o.price)+" bei "+(o.market||marketName(o.marketId))).join(" · "));
+  try{ localStorage.setItem("bier.seen",stamp);}catch(e){}
+}
+function closeSheet(){ $("#scrim").classList.remove("on"); $("#sheet").classList.remove("on"); }
+
+// ---------- Events ----------
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>{
+  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x===t));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+t.dataset.t));
+  window.scrollTo({top:0}); haptic();
+}));
+$("#segOffers").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; view=b.dataset.v;
+  $("#segOffers").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b)); renderOffers(); });
+$("#beerSearch").addEventListener("input",e=>{ q=e.target.value; renderBeers(); });
+$("#styleChips").addEventListener("click",e=>{ const c=e.target.closest(".chip"); if(!c) return; styleFilter=c.dataset.s; renderBeers(); });
+$("#beerLists").addEventListener("click",e=>{
+  const r=e.target.closest("[data-b]"), a=e.target.closest("[data-all]"), rm=e.target.closest("[data-rm]");
+  if(r){ const id=r.dataset.b; S.beers = S.beers.includes(id)?S.beers.filter(x=>x!==id):[...S.beers,id]; r.classList.toggle("on"); haptic(); save(); $("#beerCount").textContent=(S.beers.length+S.custom.length)+" ausgewählt"; renderOffers(); return; }
+  if(a){ const ids=BEERS.filter(b=>b.s===a.dataset.all).map(b=>b.id); const allOn=ids.every(i=>S.beers.includes(i));
+    S.beers = allOn ? S.beers.filter(x=>!ids.includes(x)) : [...new Set([...S.beers,...ids])]; save(); renderBeers(); renderOffers(); return; }
+  if(rm){ S.custom.splice(+rm.dataset.rm,1); save(); renderBeers(); renderOffers(); }
+});
+function addCustom(){ const v=$("#customBeer").value.trim(); if(!v) return; if(!S.custom.includes(v)) S.custom.push(v); $("#customBeer").value=""; save(); renderBeers(); renderOffers(); toast("🍺 "+v+" hinzugefügt"); }
+$("#addCustom").addEventListener("click",addCustom);
+$("#customBeer").addEventListener("keydown",e=>{ if(e.key==="Enter") addCustom(); });
+$("#marketLists").addEventListener("click",e=>{
+  const r=e.target.closest("[data-m]"), a=e.target.closest("[data-mall]");
+  if(r){ const id=r.dataset.m; S.markets=S.markets.includes(id)?S.markets.filter(x=>x!==id):[...S.markets,id]; r.querySelector(".sw").classList.toggle("on"); haptic(); save();
+    $("#marketCount").textContent=S.markets.length+" von "+allMarketIds.length+" aktiv"; renderOffers(); return; }
+  if(a){ const ids=MARKETS[a.dataset.mall].map(m=>m[0]); const allOn=ids.every(i=>S.markets.includes(i));
+    S.markets = allOn ? S.markets.filter(x=>!ids.includes(x)) : [...new Set([...S.markets,...ids])]; save(); renderMarkets(); renderOffers(); }
+});
+$("#radius").addEventListener("input",e=>{ S.radiusKm=+e.target.value; renderRadius(); save(); });
+$("#place").addEventListener("change",e=>{ S.place=e.target.value.trim()||DEFAULTS.place; S.lat=S.lon=null; save(); toast("📍 "+S.place); });
+$("#geoBtn").addEventListener("click",()=>{
+  if(!navigator.geolocation){ toast("Standort nicht verfügbar"); return; }
+  navigator.geolocation.getCurrentPosition(p=>{ S.lat=+p.coords.latitude.toFixed(3); S.lon=+p.coords.longitude.toFixed(3); S.place="Mein Standort ("+S.lat+", "+S.lon+")"; save(); renderRadius(); toast("📍 Standort übernommen"); },
+    ()=>toast("Bitte PLZ oder Ort eintippen"),{timeout:8000});
+});
+$("#popupRow").addEventListener("click",()=>{ S.popup=!S.popup; save(); renderRadius(); haptic(); });
+$("#testPopup").addEventListener("click",()=>{ if(offersDoc&&offersDoc.items) maybePopup(true); else toast("Noch keine Angebote geladen"); });
+$("#scrim").addEventListener("click",()=>{closeSheet();closeDetail();}); $("#sheetClose").addEventListener("click",closeSheet);
+$("#detailClose").addEventListener("click",closeDetail);
+for(const id of ["#offerList","#sheetList"]) $(id).addEventListener("click",e=>{ const c=e.target.closest("[data-k]"); if(!c||!offersDoc) return; const o=offersDoc.items[+c.dataset.k]; if(!o) return; if(id==="#sheetList") closeSheet(); setTimeout(()=>openDetail(o), id==="#sheetList"?250:0); });
+// Installations-Hinweis (iPhone Safari, noch nicht installiert)
+(function(){ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent); const standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+  let dismissed=false; try{dismissed=localStorage.getItem("bier.installX")==="1";}catch(e){}
+  if(ios && !standalone && !dismissed && !window.claude) $("#install").hidden=false;
+  $("#installX").addEventListener("click",()=>{ $("#install").hidden=true; try{localStorage.setItem("bier.installX","1");}catch(e){} }); })();
+// Mitteilungen
+const canNotify = "Notification" in window && "serviceWorker" in navigator && !window.claude;
+function renderNotif(){
+  const sw=$("#notifSw"), st=$("#notifState");
+  if(!canNotify){ $("#notifRow").hidden = !!window.claude; st.textContent="Auf dem iPhone erst nach „Zum Home-Bildschirm“"; return; }
+  const p=Notification.permission; sw.classList.toggle("on",p==="granted");
+  st.textContent = p==="granted"?"Aktiv – du wirst bei neuen Angeboten benachrichtigt":p==="denied"?"In den iPhone-Einstellungen blockiert":"Tippen zum Erlauben";
+}
+$("#notifRow").addEventListener("click",async()=>{
+  if(!canNotify){ toast("Erst zum Home-Bildschirm hinzufügen"); return; }
+  try{ const p=await Notification.requestPermission(); renderNotif(); if(p==="granted") notify("Mitteilungen sind an 🍺","Ab Montag sagen wir dir, wenn dein Bier im Angebot ist."); }catch(e){}
+});
+async function notify(title,body){
+  if(!canNotify||Notification.permission!=="granted") return;
+  try{ const reg=await navigator.serviceWorker.ready; reg.showNotification(title,{body,icon:"icon-192.png",badge:"icon-192.png",tag:"bier-angebote"}); }catch(e){}
+}
+renderNotif();
+$("#sheetGo").addEventListener("click",()=>{ closeSheet(); document.querySelector('.tab[data-t="offers"]').click(); });
+addEventListener("scroll",()=>{ const y=scrollY>40; document.querySelectorAll(".navsmall").forEach(n=>n.classList.toggle("show",y)); },{passive:true});
+// bubbles
+$("#bubbles").innerHTML=Array.from({length:10},(_,i)=>`<span style="left:${55+Math.random()*40}%;bottom:-10px;width:${4+Math.random()*8}px;height:${4+Math.random()*8}px;animation-delay:${(Math.random()*6).toFixed(1)}s;animation-duration:${(4+Math.random()*4).toFixed(1)}s"></span>`).join("");
+
+renderAll();
+
+// ---------- Daten ----------
+const RAW="https://raw.githubusercontent.com/thorbendootz-code/bier-ist-im-angebot/main/offers.json";
+async function loadStatic(){
+  const btn=$("#refresh"); btn.classList.add("spin");
+  let d=null;
+  for(const u of [RAW+"?t="+Date.now(),"offers.json?t="+Date.now()]){
+    try{ const r=await fetch(u,{cache:"no-store"}); if(r.ok){ const j=await r.json(); if(j&&Array.isArray(j.items)){ if(!d||String(j.checkedAt||"")>String(d.checkedAt||"")) d=j; } } }catch(e){}
+  }
+  btn.classList.remove("spin");
+  if(d){ offersDoc=d; renderOffers(); setTimeout(()=>maybePopup(false),700); } else { renderOffers(); toast("Keine Verbindung"); }
+}
+$("#refresh").addEventListener("click",()=>{ haptic(); if(window.claude) toast("Angebote sind aktuell"); else loadStatic(); });
+if(!window.claude){
+  setSaveState("Auf diesem iPhone gespeichert.");
+  loadStatic();
+  if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(()=>renderNotif()).catch(()=>{});
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") loadStatic(); });
+}
+// ---------- Cloud (in Claude) ----------
+if(window.claude) (async()=>{
+  const timer=setTimeout(()=>{ if(!offersDoc) renderOffers(); },10000);
+  try{
+    db = await claude.use("db");
+    if(!db){ setSaveState("Nur auf diesem Gerät gespeichert."); return; }
+    try{
+      const snap = await db.doc("config/settings").get();
+      const d = snap && (typeof snap.data==="function" ? snap.data() : snap);
+      if(d && Array.isArray(d.beers)){ S={...DEFAULTS,...d,custom:d.customBeers||d.custom||[]}; try{localStorage.setItem("bier.settings",JSON.stringify(S));}catch(e){} renderAll(); }
+      else save();
+    }catch(e){}
+    db.doc("offers/latest").onSnapshot(snap=>{
+      clearTimeout(timer);
+      const d = snap && (typeof snap.data==="function" ? snap.data() : snap);
+      offersDoc = d && d.items ? d : null; renderOffers(); setTimeout(()=>maybePopup(false),700);
+    },()=>{ clearTimeout(timer); renderOffers(); });
+  }catch(e){ setSaveState("Nur auf diesem Gerät gespeichert."); }
+})();
+</script>
+</body>
+</html>
