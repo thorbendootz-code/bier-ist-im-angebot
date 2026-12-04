@@ -795,7 +795,8 @@ $("#place").addEventListener("change",async e=>{ const q=e.target.value.trim()||
   if(window.claude){ S.place=q; save(); toast("📍 "+q); return; }
   toast("📍 Suche "+q+" …");
   try{ const g=await geocode(q); S.place=q; S.lat=g.lat; S.lon=g.lon; save(); toast("📍 "+g.label); loadStores(true); }
-  catch(err){ toast("Ort nicht gefunden – bitte PLZ prüfen"); e.target.value=S.place; } });
+  catch(err){ if(err&&err.message==="nf"){ toast("Ort nicht gefunden – bitte PLZ prüfen"); e.target.value=S.place; }
+    else { S.place=q; S.lat=S.lon=undefined; save(); toast("📍 "+q+" gespeichert"); } } });
 let radT=null;
 $("#geoBtn").addEventListener("click",()=>{
   if(!navigator.geolocation){ toast("Standort nicht verfügbar"); return; }
