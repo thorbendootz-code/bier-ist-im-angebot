@@ -232,6 +232,18 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
 .sheet{max-height:calc(100dvh - 24px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .packbig{width:180px;height:160px}
 @media (max-height:700px){.packbig{width:140px;height:120px}.bigp{font-size:36px}.sheet .em{font-size:40px}}
+/* Fotos (gerendert mit Canva) */
+.pack{width:64px;height:64px;flex:none;margin:0;border-radius:16px;overflow:hidden;position:relative;background:#2a1a0c;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.08)}
+.pack img{width:100%;height:100%;object-fit:cover;display:block}
+.pack span,.packbig span{position:absolute;left:4px;bottom:4px;font-size:9px;font-weight:700;letter-spacing:.02em;color:#fff;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:2px 6px;border-radius:8px}
+.packbig{width:100%;height:240px;margin:0 0 14px;border-radius:22px;overflow:hidden;position:relative;background:#2a1a0c}
+.packbig img{width:100%;height:100%;object-fit:cover;display:block}
+.packbig span{left:12px;bottom:12px;font-size:12px;padding:4px 10px}
+.deal{background:#0b0704 url("img/hero-900.jpg") center 70%/cover no-repeat;min-height:470px;justify-content:flex-start}
+.deal::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.62) 36%,rgba(0,0,0,0) 62%);pointer-events:none}
+.deal .glow{display:none}
+.deal>*{position:relative}
+@media (max-height:700px){.packbig{height:180px}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -251,7 +263,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
     <div class="dn" id="dealN">Bier Radar.</div>
     <div class="dp" id="dealP">Angebote werden geladen …</div>
     <div class="dbtns"><button class="pill" id="dealMore">Mehr erfahren</button><a class="pill line" id="dealMap" target="_blank" rel="noopener">In Karten <span aria-hidden="true">›</span></a></div>
-    <div class="crate" id="dealArt"></div>
+    
   </div>
   <div class="stats">
     <div><b id="stA">–</b><span>Angebote für dich</span></div>
@@ -539,12 +551,17 @@ function packSVG(o){
   return `<svg viewBox="0 0 160 150" aria-hidden="true">${defsSVG(u,c)}<ellipse cx="80" cy="140" rx="64" ry="7" fill="url(#s${u})"/>${body}</svg>`;
 }
 
+function photoFor(o,big){ const k=packKind(o); const b=o.beerId&&beerById(o.beerId); const weizen=(b&&b.s==="weizen")||/weiß|weiss|weizen/i.test(o.beer||"");
+  if(k==="crate") return "img/kasten.jpg";
+  if(k==="can"||weizen) return big?"img/glas.jpg":"img/glas-sq.jpg";
+  return big?"img/flaschen.jpg":"img/flaschen-sq.jpg"; }
+function packLabel(o){ return {crate:"Kasten",pack:"Pack",can:"Dose",bottle:"Flasche"}[packKind(o)]; }
 function offerCard(o){
   const b = o.beerId && beerById(o.beerId); const style = b ? b.s : (/alkoholfrei|0,0/i.test(o.beer)?"af":/weiß|weiss|weizen/i.test(o.beer)?"weizen":/hell/i.test(o.beer)?"hell":"pils");
   const d=discount(o); const mc=MKT_COLORS[o.marketId]||"#8E8E93";
   const meta=[o.size, o.pricePerLiter?eur(o.pricePerLiter)+"/l":""].filter(Boolean).join(" · ");
   const when = upcoming(o) ? `<span class="chipm up">ab ${esc(fmtDate(o.validFrom))}</span>` : (o.validTo?`<span class="chipm">bis ${esc(fmtDate(o.validTo))}</span>`:"");
-  const inner=`<div class="pack">${packSVG(o)}</div><div class="mid"><div class="n">${esc(o.beer)}</div><div class="d">${esc(meta)}</div>
+  const inner=`<div class="pack"><img src="${photoFor(o)}" alt="" loading="lazy" decoding="async"><span>${packLabel(o)}</span></div><div class="mid"><div class="n">${esc(o.beer)}</div><div class="d">${esc(meta)}</div>
     <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${o.store?" · "+esc(o.store):""}</span>${when}</div>
     <div class="price"><div class="p">${esc(eur(o.price)||o.priceText||"")}</div>${o.regularPrice?`<div class="o">${esc(eur(o.regularPrice))}</div>`:""}${d?`<div class="badge">−${d} %</div>`:""}</div>`;
   const k = offersDoc.items.indexOf(o);
@@ -559,7 +576,7 @@ function renderDeal(){
   $("#dealK").textContent = d ? (mine.length?"Deal der Woche":"Tipp der Woche") : "Bier Radar";
   $("#dealN").textContent = d ? d.beer+"." : "Bald gibt’s Deals.";
   $("#dealP").textContent = d ? ("Jetzt "+eur(d.price)+(d.regularPrice?" statt "+eur(d.regularPrice):"")+". Bei "+(d.market||marketName(d.marketId))+".") : "Jeden Montag um 6:39 Uhr wird neu geprüft.";
-  $("#dealMore").hidden=!d; $("#dealArt").innerHTML = d ? packSVG(d) : packSVG({beer:"Bier",size:"20 × 0,5 l",beerId:"hasseroeder"}); const mp=$("#dealMap"); mp.hidden=!d;
+  $("#dealMore").hidden=!d; const mp=$("#dealMap"); mp.hidden=!d;
   if(d) mp.href="https://maps.apple.com/?q="+encodeURIComponent(d.market||marketName(d.marketId))+"&near="+encodeURIComponent(d.store||S.place||"Parsau");
   const mx=Math.max(0,...mine.map(o=>discount(o)||0));
   $("#stA").textContent = offersDoc&&offersDoc.items ? String(mine.length) : "–";
@@ -579,7 +596,7 @@ function openDetail(o){
   const url = typeof o.url==="string" && o.url.startsWith("https://") ? o.url : null;
   const rows=[["Markt",mname+(o.store?" · "+o.store:"")],["Gebinde",o.size||"–"],["Preis pro Liter",o.pricePerLiter?eur(o.pricePerLiter):(/20\s*×\s*0,5/.test(o.size||"")?eur(o.price/10):"–")],
     ["Gültig",(o.validFrom?fmtDate(o.validFrom)+" – ":"")+(o.validTo?fmtDate(o.validTo):"")],["Pfand","zzgl., je nach Gebinde"]];
-  $("#detailBody").innerHTML=`<div class="packbig">${packSVG(o)}</div><div class="dhead" style="justify-content:center;text-align:center"><div><div class="n">${esc(o.beer)}</div><div class="d">${esc(b?b.o:"")}</div></div></div>
+  $("#detailBody").innerHTML=`<div class="packbig"><img src="${photoFor(o,true)}" alt=""><span>${packLabel(o)}</span></div><div class="dhead" style="justify-content:center;text-align:center"><div><div class="n">${esc(o.beer)}</div><div class="d">${esc(b?b.o:"")}</div></div></div>
     <div class="bigp">${esc(eur(o.price))}</div><div class="o">${o.regularPrice?`statt <s>${esc(eur(o.regularPrice))}</s>`:""}${d?` · <b style="color:var(--red)">−${d} %</b>`:""}${upcoming(o)?" · startet bald":""}</div>
     <div class="kv">${rows.map(([a,v])=>`<div class="row"><span style="color:var(--label2)">${esc(a)}</span><span>${esc(v)}</span></div>`).join("")}</div>
     <a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" style="text-decoration:none">In Karten öffnen</a>
