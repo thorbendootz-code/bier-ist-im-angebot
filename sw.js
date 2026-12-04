@@ -1,5 +1,5 @@
-const C = "bier-v12";
-const CORE = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png"];
+const C = "bier-v13";
+const CORE = ["./", "index.html", "js/extras.js", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(CORE))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 // Netz zuerst: immer die neueste App-Version und Angebote, offline aus dem Cache

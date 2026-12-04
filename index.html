@@ -254,6 +254,64 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
 .dealimg{position:absolute!important;left:50%;bottom:0;width:min(400px,108%);transform:translateX(-50%);mix-blend-mode:multiply;pointer-events:none}
 .deal .dbtns{margin-bottom:0}
 .deal{padding-bottom:min(360px,92vw)}
+/* ===== Neue Bereiche ===== */
+.tabbar .in{max-width:520px}.tab{font-size:10px}.tab svg{width:24px;height:24px}
+.backbtn{display:flex;align-items:center;gap:4px;color:var(--appleBlue);font-size:17px;height:44px;margin:0 -4px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tile{background:var(--card);border-radius:18px;padding:14px 12px;text-align:center}
+.tile b{display:block;font-size:24px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:12px;color:var(--label2);margin-top:2px}
+.actions3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:4px 0 8px}
+.act{background:var(--card);border-radius:18px;padding:14px 8px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:84px;justify-content:center;text-align:center;line-height:1.2}
+.act span{font-size:24px;line-height:1}
+.act:active{transform:scale(.97)}
+.ibtn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--appleBlue);flex:none;font-size:20px;font-weight:400}
+.stars{display:inline-flex;gap:2px;color:#FF9F0A;font-size:15px;letter-spacing:0}
+.stars.big{font-size:34px;gap:8px}
+.stars button{color:inherit;font-size:inherit;line-height:1;padding:0 2px}
+.stars .off{color:var(--fill2)}
+.bars{display:grid;gap:8px;margin:6px 0}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 18px;align-items:center;gap:10px;font-size:13px;color:var(--label2)}
+.bar i{display:block;height:8px;border-radius:4px;background:var(--fill)}
+.bar i b{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#FFC54D,#E8A317)}
+.bar input[type=range]{margin:6px 0}
+.formrow{display:flex;flex-direction:column;gap:6px;margin:12px 0}
+.formrow label{font-size:13px;color:var(--label2);font-weight:600}
+.inp{width:100%;font-size:17px;padding:12px 14px;border-radius:12px;border:0;background:var(--card2);color:var(--label);outline:none}
+textarea.inp{min-height:70px;resize:vertical;font:inherit;font-size:16px}
+.photo{width:100%;max-height:220px;object-fit:cover;border-radius:16px;display:block}
+.pill2{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:600;margin:3px 4px 3px 0}
+.pill2.on{background:var(--ink);color:var(--bg)}
+.btnrow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.btnrow .btn{height:46px;font-size:15px}
+.btn.sm{height:40px;font-size:15px}
+.banner{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#FFF4DA,#FFE6A8);color:#3a2600;border-radius:18px;padding:12px 14px;margin:0 0 10px;font-size:14px;line-height:1.35}
+.banner b{font-weight:700}
+@media (prefers-color-scheme: dark){.banner{background:linear-gradient(135deg,#3a2b0a,#4a3208);color:#FFE3A3}}
+.banner .em{font-size:26px}
+.stepper{display:flex;align-items:center;gap:2px;background:var(--fill);border-radius:10px;flex:none}
+.stepper button{width:34px;height:32px;font-size:20px;color:var(--appleBlue)}
+.stepper span{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.sum{display:flex;justify-content:space-between;font-size:15px;padding:10px 16px}
+.sum b{font-size:17px}
+.done .a{text-decoration:line-through;color:var(--label2)}
+.chk{width:26px;height:26px;border-radius:50%;border:1.6px solid var(--label3);flex:none;display:flex;align-items:center;justify-content:center}
+.chk.on{background:var(--green);border-color:var(--green);color:#fff}
+.wrap{border-radius:28px;padding:26px 22px;color:#fff;background:radial-gradient(120% 90% at 0% 0%,#FF9F0A 0%,#C2410C 45%,#3b0764 100%);margin-bottom:12px;position:relative;overflow:hidden}
+.wrap h2{color:#fff;margin:4px 0 14px;font-size:30px;line-height:1.05}
+.wrap .big{font-size:54px;font-weight:800;letter-spacing:-.04em;line-height:1}
+.wrap .lbl{opacity:.8;font-size:14px;margin-bottom:14px}
+.quizopt{display:block;width:100%;text-align:left;background:var(--card2);border-radius:14px;padding:14px 16px;margin:8px 0;font-size:16px}
+.quizopt.ok{background:rgba(52,199,89,.2)}.quizopt.no{background:rgba(255,59,48,.15)}
+.code{background:var(--card2);border-radius:14px;padding:12px;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;overflow-x:auto;max-height:260px}
+.evdate{width:54px;flex:none;text-align:center;border-radius:12px;background:var(--card2);padding:6px 0;line-height:1.1}
+.evdate b{display:block;font-size:20px}.evdate span{font-size:11px;color:var(--red);font-weight:700;text-transform:uppercase}
+.reveal{animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+.rank{width:28px;height:28px;border-radius:50%;background:var(--fill);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.rank.g1{background:#FFD60A;color:#3a2600}.rank.g2{background:#D1D1D6;color:#1d1d1f}.rank.g3{background:#E0A35E;color:#3a1d00}
+.chipreg{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:3px 8px;border-radius:20px;background:rgba(52,199,89,.15);color:#1E8E3E;margin-top:7px;margin-right:4px}
+.chipwish{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 8px;border-radius:20px;background:rgba(255,159,10,.18);color:#C25E00;margin-top:7px;margin-right:4px}
+.spark{width:100%;height:60px;display:block}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -303,6 +361,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="color:var(--label2)"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
     <input id="beerSearch" placeholder="Bier suchen" autocomplete="off">
   </div>
+  <div id="regionBox"></div>
   <div class="chips" id="styleChips"></div>
   <div id="beerLists"></div>
   <div class="ghead">Eigenes Bier</div>
@@ -312,6 +371,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
 
 <!-- MÄRKTE -->
 <section class="view" id="v-markets">
+  <button class="backbtn" data-back="more"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Mehr</button>
   <div class="navsmall">Märkte</div>
   <div class="eyebrow" id="marketCount">0 aktiv</div>
   <h1>Märkte</h1>
@@ -320,6 +380,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
 
 <!-- UMKREIS -->
 <section class="view" id="v-radius">
+  <button class="backbtn" data-back="more"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Mehr</button>
   <div class="navsmall">Umkreis</div>
   <div class="eyebrow">Suche &amp; Hinweise</div>
   <h1>Umkreis</h1>
@@ -354,14 +415,53 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
   </div>
   <div class="gfoot" id="saveState">Einstellungen werden automatisch gespeichert.</div>
 </section>
+
+<!-- VERKOSTUNG -->
+<section class="view" id="v-taste">
+  <div class="navsmall">Verkostung</div>
+  <div class="eyebrow" id="tasteEyebrow">Dein Bier-Tagebuch</div>
+  <h1>Verkostung</h1>
+  <div class="tiles" id="tasteStats"></div>
+  <div class="actions3">
+    <button class="act" id="newTasting"><span>＋</span>Verkosten</button>
+    <button class="act" id="newBlind"><span>🎭</span>Blind&shy;verkostung</button>
+    <button class="act" id="newBox"><span>📦</span>Verkostungs&shy;kasten</button>
+  </div>
+  <div id="tasteList"></div>
+</section>
+
+<!-- ZUHAUSE -->
+<section class="view" id="v-home">
+  <div class="navsmall">Zuhause</div>
+  <div class="eyebrow">Einkauf · Vorrat · Leergut</div>
+  <h1>Zuhause</h1>
+  <div id="homeAlerts"></div>
+  <div class="seg" id="segHome"><button class="on" data-h="list">Einkaufszettel</button><button data-h="stock">Vorrat</button><button data-h="empties">Leergut</button></div>
+  <div id="homeBody"></div>
+</section>
+
+<!-- MEHR -->
+<section class="view" id="v-more">
+  <div class="navsmall">Mehr</div>
+  <div class="eyebrow">Bier Radar</div>
+  <h1>Mehr</h1>
+  <div id="moreBody"></div>
+</section>
+<section class="view" id="v-sub">
+  <button class="backbtn" data-back="more"><svg width="12" height="20" viewBox="0 0 12 20"><path d="M10 2 2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Mehr</button>
+  <div class="eyebrow" id="subEyebrow"></div>
+  <h1 id="subTitle"></h1>
+  <div id="subBody"></div>
+</section>
 </div>
 
 <!-- Tab bar -->
 <nav class="tabbar"><div class="in">
   <button class="tab on" data-t="offers"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 12.6V4.5A1.5 1.5 0 0 1 4.5 3h8.1a1.5 1.5 0 0 1 1.06.44l7.4 7.4a1.5 1.5 0 0 1 0 2.12l-8.1 8.1a1.5 1.5 0 0 1-2.12 0l-7.4-7.4A1.5 1.5 0 0 1 3 12.6zM8 9.5A1.5 1.5 0 1 0 8 6.5a1.5 1.5 0 0 0 0 3z"/></svg>Angebote<span class="cnt" id="tabCnt" hidden></span></button>
   <button class="tab" data-t="beers"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 7.5c-.6-2.3 1.2-4 3.2-3.4C9 2.7 11 2.3 12.4 3.3c1.6-.9 3.9 0 4.1 2 1.4.4 1.8 2 .9 3V19a3 3 0 0 1-3 3H8.5a3 3 0 0 1-3-3V9c-.4-.4-.6-1-.5-1.5zM17.4 10H19a2.5 2.5 0 0 1 2.5 2.5v3A2.5 2.5 0 0 1 19 18h-1.6v-2H19a.5.5 0 0 0 .5-.5v-3A.5.5 0 0 0 19 12h-1.6z"/></svg>Biere</button>
-  <button class="tab" data-t="markets"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.5 3.5h2.2l2.4 11.3a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.5L21.5 7H6.3l-.6-3A1.5 1.5 0 0 0 4.2 2.5H2.5a1 1 0 0 0 0 2zM9.5 21a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4zm8 0a1.7 1.7 0 1 0 0-3.4 1.7 1.7 0 0 0 0 3.4z"/></svg>Märkte</button>
-  <button class="tab" data-t="radius"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Umkreis</button>
+  <button class="tab" data-t="taste"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.5l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>Verkostung</button>
+  <button class="tab" data-t="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2.5 11h2.5v9.5h5.5V15h3v5.5H19V11h2.5z"/></svg>Zuhause<span class="cnt" id="homeCnt" hidden></span></button>
+  <button class="tab" data-t="more"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>Mehr</button>
 </div></nav>
 
 <div class="scrim" id="scrim"></div>
@@ -378,6 +478,10 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
   <div class="grab"></div>
   <div id="detailBody"></div>
   <button class="btn ghost" id="detailClose" style="margin-top:8px">Fertig</button>
+</div>
+<div class="sheet" id="gsheet" role="dialog" aria-modal="true">
+  <div class="grab"></div>
+  <div id="gsheetBody"></div>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -659,7 +763,7 @@ function offerCard(o){
   const meta=[o.size, o.pricePerLiter?eur(o.pricePerLiter)+"/l":""].filter(Boolean).join(" · ");
   const when = upcoming(o) ? `<span class="chipm up">ab ${esc(fmtDate(o.validFrom))}</span>` : (o.validTo?`<span class="chipm">bis ${esc(fmtDate(o.validTo))}</span>`:"");
   const inner=`<div class="pack"><img src="${photoFor(o)}" alt="" loading="lazy" decoding="async"><span>${packLabel(o)}</span></div><div class="mid"><div class="n">${esc(o.beer)}</div><div class="d">${esc(meta)}</div>
-    <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${(()=>{const s=o.marketId&&nearestStore(o.marketId); return s?" · "+String(s.d).replace(".",",")+" km":""})()}</span>${when}</div>
+    <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${(()=>{const s=o.marketId&&nearestStore(o.marketId); return s?" · "+String(s.d).replace(".",",")+" km":""})()}</span>${when}${window.cardBadges?cardBadges(o):""}</div>
     <div class="price"><div class="p">${esc(eur(o.price)||o.priceText||"")}</div>${o.regularPrice?`<div class="o">${esc(eur(o.regularPrice))}</div>`:""}${d?`<div class="badge">−${d} %</div>`:""}</div>`;
   const k = offersDoc.items.indexOf(o);
   return `<button class="offer" data-k="${k}" style="width:100%;text-align:left">${inner.replace('</div>\n    <div class="price">', (bestSet.has(o)?'<br><span class="best">★ Bester Preis</span>':'')+'</div>\n    <div class="price">')}</button>`;
@@ -692,12 +796,12 @@ function openDetail(o){
   const maps=mapsLink(o); const ns=o.marketId&&nearestStore(o.marketId);
   const url = typeof o.url==="string" && o.url.startsWith("https://") ? o.url : null;
   const rows=[["Markt",mname],["Nächste Filiale", ns ? (ns.a||ns.n)+" · "+String(ns.d).replace(".",",")+" km" : (storesState==="ok"?"keine im Umkreis":"–")],["Gebinde",o.size||"–"],["Preis pro Liter",o.pricePerLiter?eur(o.pricePerLiter):(/20\s*×\s*0,5/.test(o.size||"")?eur(o.price/10):"–")],
-    ["Gültig",(o.validFrom?fmtDate(o.validFrom)+" – ":"")+(o.validTo?fmtDate(o.validTo):"")],["Pfand","zzgl., je nach Gebinde"]];
+    ["Gültig",(o.validFrom?fmtDate(o.validFrom)+" – ":"")+(o.validTo?fmtDate(o.validTo):"")]];
   $("#detailBody").innerHTML=`<div class="packbig"><img src="${photoFor(o,true)}" alt=""><span>${packLabel(o)}</span></div><div class="dhead" style="justify-content:center;text-align:center"><div><div class="n">${esc(o.beer)}</div><div class="d">${esc(b?b.o:"")}</div></div></div>
     <div class="bigp">${esc(eur(o.price))}</div><div class="o">${o.regularPrice?`statt <s>${esc(eur(o.regularPrice))}</s>`:""}${d?` · <b style="color:var(--red)">−${d} %</b>`:""}${upcoming(o)?" · startet bald":""}</div>
     <div class="kv">${rows.map(([a,v])=>`<div class="row"><span style="color:var(--label2)">${esc(a)}</span><span>${esc(v)}</span></div>`).join("")}</div>
     <a class="btn" href="${esc(ns?`https://maps.apple.com/?daddr=${ns.lat},${ns.lon}&q=${encodeURIComponent(ns.n)}&dirflg=d`:maps)}" target="_blank" rel="noopener" style="text-decoration:none">${ns?"Route zur Filiale":"In Karten suchen"}</a>
-    ${url?`<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Prospekt ansehen</a>`:""}`;
+    ${url?`<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Prospekt ansehen</a>`:""}<div id="detailExtra"></div>`; if(window.detailHook) detailHook(o);
   $("#scrim").classList.add("on"); $("#detail").classList.add("on"); haptic();
 }
 function closeDetail(){ $("#detail").classList.remove("on"); if(!$("#sheet").classList.contains("on")) $("#scrim").classList.remove("on"); }
@@ -744,7 +848,7 @@ function renderBeers(){
     if(!items.length) continue;
     const allOn=items.every(b=>S.beers.includes(b.id));
     html+=`<div class="ghead"><span>${esc(STYLES[s].n)}</span><button data-all="${s}">${allOn?"Keine":"Alle"}</button></div><div class="group">`+
-      items.map(b=>`<button class="row ${S.beers.includes(b.id)?"on":""}" data-b="${b.id}" style="--inset:62px">${ava(b.n,b.s)}<div class="tx"><div class="a">${esc(b.n)}</div><div class="b">${esc(b.o)}</div></div>${CHECK}</button>`).join("")+`</div>`;
+      items.map(b=>`<button class="row ${S.beers.includes(b.id)?"on":""}" data-b="${b.id}" style="--inset:62px">${ava(b.n,b.s)}<div class="tx"><div class="a">${esc(b.n)}</div><div class="b">${esc(b.o)}</div></div><span class="ibtn" data-info="${b.id}" aria-label="Infos">ⓘ</span>${CHECK}</button>`).join("")+`</div>`;
   }
   if(!html) html=`<div class="empty"><div class="e">🔍</div><b>Kein Treffer</b>Füge die Sorte unten als eigenes Bier hinzu.</div>`;
   $("#beerLists").innerHTML=html;
@@ -910,5 +1014,6 @@ if(window.claude) (async()=>{
   }catch(e){ setSaveState("Nur auf diesem Gerät gespeichert."); }
 })();
 </script>
+<script src="js/extras.js"></script>
 </body>
 </html>
