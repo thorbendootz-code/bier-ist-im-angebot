@@ -244,6 +244,16 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
 .deal .glow{display:none}
 .deal>*{position:relative}
 @media (max-height:700px){.packbig{height:180px}}
+/* Produktfotos (OpenAI, Studio-Look) */
+.pack{background:#EDEBE8}
+.packbig{background:#EDEBE8;height:260px}.packbig img{object-fit:contain}
+.deal{background:#EDEBE8!important;color:#1d1d1f;min-height:520px;padding-bottom:0}
+.deal::before{display:none}
+.deal .dk{color:#C97C0A}.deal .dp{color:#6e6e73}
+.deal .pill.line{color:#0071e3;border-color:#0071e3}
+.dealimg{position:absolute!important;left:50%;bottom:0;width:min(400px,108%);transform:translateX(-50%);mix-blend-mode:multiply;pointer-events:none}
+.deal .dbtns{margin-bottom:0}
+.deal{padding-bottom:min(360px,92vw)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -258,7 +268,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
     <button class="round" id="refresh" aria-label="Aktualisieren"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></svg></button>
   </div>
   <div class="deal" id="deal">
-    <div class="glow"></div>
+    <div class="glow"></div><img class="dealimg" id="dealImg" src="img/p/kasten-braun.jpg" alt="">
     <div class="dk" id="dealK">Deal der Woche</div>
     <div class="dn" id="dealN">Bier Radar.</div>
     <div class="dp" id="dealP">Angebote werden geladen …</div>
@@ -551,10 +561,17 @@ function packSVG(o){
   return `<svg viewBox="0 0 160 150" aria-hidden="true">${defsSVG(u,c)}<ellipse cx="80" cy="140" rx="64" ry="7" fill="url(#s${u})"/>${body}</svg>`;
 }
 
-function photoFor(o,big){ const k=packKind(o); const b=o.beerId&&beerById(o.beerId); const weizen=(b&&b.s==="weizen")||/weiß|weiss|weizen/i.test(o.beer||"");
-  if(k==="crate") return "img/kasten.jpg";
-  if(k==="can"||weizen) return big?"img/glas.jpg":"img/glas-sq.jpg";
-  return big?"img/flaschen.jpg":"img/flaschen-sq.jpg"; }
+function photoFor(o,big){ const k=packKind(o); const id=o.beerId||norm(o.beer); const b=o.beerId&&beerById(o.beerId);
+  const txt=(o.beer||"")+" "+(o.size||"");
+  const weizen=(b&&b.s==="weizen")||/weiß|weiss|weizen/i.test(o.beer||"");
+  const pul=/pülleken|pulleken|steinie/i.test(txt);
+  const green=GREEN_GLASS.includes(id);
+  let n;
+  if(k==="crate") n = pul?"kasten-pulleken":weizen?"kasten-weizen":green?"kasten-gruen":"kasten-braun";
+  else if(k==="pack") n="sixpack";
+  else if(k==="can") n="dose";
+  else n = pul?"pulleken":weizen?"weizen":green?"flasche-gruen":(b&&b.s==="hell")?"pils":"flasche-braun";
+  return "img/p/"+n+(big?"":"-sm")+".jpg"; }
 function packLabel(o){ return {crate:"Kasten",pack:"Pack",can:"Dose",bottle:"Flasche"}[packKind(o)]; }
 function offerCard(o){
   const b = o.beerId && beerById(o.beerId); const style = b ? b.s : (/alkoholfrei|0,0/i.test(o.beer)?"af":/weiß|weiss|weizen/i.test(o.beer)?"weizen":/hell/i.test(o.beer)?"hell":"pils");
@@ -576,7 +593,7 @@ function renderDeal(){
   $("#dealK").textContent = d ? (mine.length?"Deal der Woche":"Tipp der Woche") : "Bier Radar";
   $("#dealN").textContent = d ? d.beer+"." : "Bald gibt’s Deals.";
   $("#dealP").textContent = d ? ("Jetzt "+eur(d.price)+(d.regularPrice?" statt "+eur(d.regularPrice):"")+". Bei "+(d.market||marketName(d.marketId))+".") : "Jeden Montag um 6:39 Uhr wird neu geprüft.";
-  $("#dealMore").hidden=!d; const mp=$("#dealMap"); mp.hidden=!d;
+  $("#dealMore").hidden=!d; $("#dealImg").src = d ? photoFor(d,true) : "img/p/kasten-braun.jpg"; const mp=$("#dealMap"); mp.hidden=!d;
   if(d) mp.href="https://maps.apple.com/?q="+encodeURIComponent(d.market||marketName(d.marketId))+"&near="+encodeURIComponent(d.store||S.place||"Parsau");
   const mx=Math.max(0,...mine.map(o=>discount(o)||0));
   $("#stA").textContent = offersDoc&&offersDoc.items ? String(mine.length) : "–";
