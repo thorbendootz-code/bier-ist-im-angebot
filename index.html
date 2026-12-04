@@ -561,7 +561,12 @@ function packSVG(o){
   return `<svg viewBox="0 0 160 150" aria-hidden="true">${defsSVG(u,c)}<ellipse cx="80" cy="140" rx="64" ry="7" fill="url(#s${u})"/>${body}</svg>`;
 }
 
-function photoFor(o,big){ const k=packKind(o); const id=o.beerId||norm(o.beer); const b=o.beerId&&beerById(o.beerId);
+const BRAND_IMG=new Set(["augustiner-flasche", "augustiner-kasten", "bayreuther-flasche", "bayreuther-kasten", "becks-dose", "becks-flasche", "becks-kasten", "berliner-flasche", "berliner-kasten", "bitburger-dose", "bitburger-flasche", "bitburger-kasten", "carlsberg-dose", "carlsberg-flasche", "carlsberg-kasten", "corona-flasche", "corona-kasten", "desperados-dose", "desperados-flasche", "desperados-kasten", "einbecker-flasche", "einbecker-kasten", "erdinger-dose", "erdinger-flasche", "erdinger-kasten", "flensburger-flasche", "flensburger-kasten", "franziskaner-flasche", "franziskaner-kasten", "grevensteiner-flasche", "grevensteiner-kasten", "guinness-dose", "guinness-flasche", "hasseroeder-dose", "hasseroeder-flasche", "hasseroeder-kasten", "heineken-dose", "heineken-flasche", "heineken-kasten", "holsten-dose", "holsten-flasche", "holsten-kasten", "jever-flasche", "jever-kasten", "kindl-flasche", "kindl-kasten", "krombacher-dose", "krombacher-flasche", "krombacher-kasten", "lindener-flasche", "lindener-kasten", "moenchshof-flasche", "moenchshof-kasten", "oettinger-dose", "oettinger-flasche", "oettinger-kasten", "paulaner-dose", "paulaner-flasche", "paulaner-kasten", "radeberger-flasche", "radeberger-kasten", "rothaus-flasche", "rothaus-kasten", "schoefferhofer-flasche", "schoefferhofer-kasten", "spaten-flasche", "spaten-kasten", "stoertebeker-flasche", "stoertebeker-kasten", "tegernseer-flasche", "tegernseer-kasten", "tyskie-dose", "tyskie-flasche", "tyskie-kasten", "urquell-flasche", "urquell-kasten", "veltins-dose", "veltins-flasche", "veltins-kasten", "veltins-puelleken-flasche", "veltins-puelleken-kasten", "warsteiner-dose", "warsteiner-flasche", "warsteiner-kasten", "wolters-flasche", "wolters-kasten"]);
+function photoFor(o,big){ const bi=brandPhoto(o); if(bi) return bi; return photoGeneric(o,big); }
+function brandPhoto(o){ const id=o.beerId; if(!id) return null; const k=packKind(o);
+  const f = k==="crate"?id+"-kasten" : k==="can"?id+"-dose" : k==="bottle"?id+"-flasche" : null;
+  return f&&BRAND_IMG.has(f) ? "img/b/"+f+".jpg" : null; }
+function photoGeneric(o,big){ const k=packKind(o); const id=o.beerId||norm(o.beer); const b=o.beerId&&beerById(o.beerId);
   const txt=(o.beer||"")+" "+(o.size||"");
   const weizen=(b&&b.s==="weizen")||/weiß|weiss|weizen/i.test(o.beer||"");
   const pul=/pülleken|pulleken|steinie/i.test(txt);
@@ -594,21 +599,44 @@ async function reverseGeocode(lat,lon){
   try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&accept-language=de&lat=${lat}&lon=${lon}`); const j=await r.json();
     const a=j.address||{}; return [a.postcode,a.village||a.town||a.city||a.suburb].filter(Boolean).join(" ")||"Mein Standort"; }catch(e){ return "Mein Standort"; }
 }
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const NOMI_Q={rewe:"REWE",edeka:"EDEKA",kaufland:"Kaufland",marktkauf:"Marktkauf",famila:"famila",globus:"Globus",lidl:"Lidl",aldi:"ALDI",penny:"Penny",netto:"Netto",norma:"Norma",np:"NP-Markt",combi:"combi",nahkauf:"nahkauf",holab:"Hol'ab",trinkgut:"trinkgut",hoffmann:"Getränke Hoffmann",fristo:"Fristo",getraenkeland:"Getränkeland",metro:"Metro","rewe-getraenke":"REWE Getränkemarkt","edeka-getraenke":"EDEKA Getränkemarkt",getraenkewelt:"Getränkewelt",logo:"Logo Getränke"};
+async function fromPrebuilt(h){ // feste Liste (50 km um Parsau), schnell und zuverlässig
+  for(const u of ["stores.json","https://raw.githubusercontent.com/thorbendootz-code/bier-ist-im-angebot/main/stores.json"]){
+    try{ const r=await fetch(u,{cache:"no-cache"}); if(!r.ok) continue; const j=await r.json();
+      if(kmBetween(h.lat,h.lon,j.center.lat,j.center.lon)>15) return null;
+      return j.stores.map(s=>({...s,d:+kmBetween(h.lat,h.lon,s.lat,s.lon).toFixed(1)})); }catch(e){} }
+  return null;
+}
+async function fromOverpass(h,R){
+  const q=`[out:json][timeout:25];nwr["shop"~"^(supermarket|beverages|discount|wholesale|convenience|department_store)$"]["name"~"rewe|edeka|e.center|kaufland|marktkauf|famila|globus|lidl|aldi|penny|netto|norma|^np|combi|nahkauf|metro|hol.?ab|trinkgut|hoffmann|fristo|getr|logo|huster|spare|orterer",i](around:${R*1000},${h.lat},${h.lon});out center tags;`;
+  for(const u of OVERPASS){
+    try{ const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}}); if(!r.ok) continue; const j=await r.json(); const list=[];
+      for(const e of j.elements||[]){ const t=e.tags||{}; const id=chainOf(t); if(!id) continue; const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon; if(lat==null) continue;
+        const addr=[t["addr:street"]&&(t["addr:street"]+(t["addr:housenumber"]?" "+t["addr:housenumber"]:"")),t["addr:city"]].filter(Boolean).join(", ");
+        list.push({m:id,n:t.name||t.brand||marketName(id),lat:+lat.toFixed(5),lon:+lon.toFixed(5),a:addr,d:+kmBetween(h.lat,h.lon,lat,lon).toFixed(1)}); }
+      return list; }catch(e){} }
+  return null;
+}
+async function fromNominatim(h,R){ // Ersatzweg: je Kette eine Suche (max. 1 pro Sekunde)
+  const dl=R/111.2, dn=R/(111.2*Math.cos(h.lat*Math.PI/180)), vb=[h.lon-dn,h.lat+dl,h.lon+dn,h.lat-dl].join(",");
+  const items=(offersDoc&&offersDoc.items)||[]; const ids=[...new Set(items.map(o=>o.marketId).filter(m=>m&&NOMI_Q[m]&&S.markets.includes(m)))];
+  const list=[];
+  for(const m of ids){
+    try{ const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=40&bounded=1&countrycodes=de&viewbox="+vb+"&q="+encodeURIComponent(NOMI_Q[m]));
+      for(const x of await r.json()){ if(x.category!=="shop") continue; const a=x.address||{}, lat=+x.lat, lon=+x.lon;
+        list.push({m,n:x.name||NOMI_Q[m],lat:+lat.toFixed(5),lon:+lon.toFixed(5),a:[[a.road,a.house_number].filter(Boolean).join(" "),a.town||a.city||a.village||""].filter(Boolean).join(", "),d:+kmBetween(h.lat,h.lon,lat,lon).toFixed(1)}); } }catch(e){}
+    await new Promise(r=>setTimeout(r,1100)); }
+  return list.length?list:null;
+}
 async function loadStores(force){
   if(window.claude) { storesState="off"; return; } // in Claude ist kein Kartendienst erlaubt
   const h=home(), R=50, key=`bier.stores.${h.lat.toFixed(3)},${h.lon.toFixed(3)}`;
   if(!force){ try{ const c=JSON.parse(localStorage.getItem(key)); if(c && Date.now()-c.t<7*864e5){ stores=c.s; storesState="ok"; afterStores(); return; } }catch(e){} }
   storesState="loading"; renderStoreInfo();
-  const q=`[out:json][timeout:25];nwr["shop"~"^(supermarket|beverages|discount|wholesale|convenience|department_store)$"]["name"~"rewe|edeka|e.center|kaufland|marktkauf|famila|globus|lidl|aldi|penny|netto|norma|^np|combi|nahkauf|metro|hol.?ab|trinkgut|hoffmann|fristo|getr|logo|huster|spare|orterer",i](around:${R*1000},${h.lat},${h.lon});out center tags;`;
-  try{
-    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
-    const j=await r.json(); const list=[];
-    for(const e of j.elements||[]){ const t=e.tags||{}; const id=chainOf(t); if(!id) continue; const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon; if(lat==null) continue;
-      const addr=[t["addr:street"]&&(t["addr:street"]+(t["addr:housenumber"]?" "+t["addr:housenumber"]:"")),t["addr:city"]].filter(Boolean).join(", ");
-      list.push({m:id,n:t.name||t.brand||marketName(id),lat:+lat.toFixed(5),lon:+lon.toFixed(5),a:addr,d:+kmBetween(h.lat,h.lon,lat,lon).toFixed(1)}); }
-    list.sort((a,b)=>a.d-b.d); stores=list; storesState="ok";
-    try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),s:list})); }catch(e){}
-  }catch(e){ storesState="error"; }
+  let list = await fromPrebuilt(h) || await fromOverpass(h,R) || await fromNominatim(h,R);
+  if(list){ list.sort((a,b)=>a.d-b.d); stores=list; storesState="ok"; try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),s:list})); }catch(e){} }
+  else storesState="error";
   afterStores();
 }
 function afterStores(){ renderStoreInfo(); renderRadius(); renderOffers(); renderMarkets(); }
