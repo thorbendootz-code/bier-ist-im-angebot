@@ -340,7 +340,7 @@ h1{font-size:40px;line-height:1.06;font-weight:700;letter-spacing:-.028em;margin
       <span class="link" style="color:var(--blue)">Aktuellen Standort verwenden</span>
     </button>
   </div>
-  <div class="gfoot">Märkte im Umkreis von <b id="kmInline">25 km</b> um diesen Ort werden berücksichtigt.</div>
+  <div class="gfoot">Märkte im Umkreis von <b id="kmInline">25 km</b> um diesen Ort werden berücksichtigt. <span id="storeInfo"></span></div>
 
   <div class="ghead">Benachrichtigungen</div>
   <div class="group">
@@ -478,7 +478,7 @@ function isMine(o){
 function styleOk(o,b){ // "Beck's Pils" should not match "Beck's Blue" unless selected
   const af=/alkoholfrei|0,0|0\.0|blue|fun/i.test(o.beer); return af ? b.s==="af" : b.s!=="af";
 }
-function marketOn(o){ return !o.marketId || S.markets.includes(o.marketId); }
+function marketOn(o){ return (!o.marketId || S.markets.includes(o.marketId)) && inRadius(o); }
 function discount(o){ return (o.regularPrice && o.price && o.regularPrice>o.price) ? Math.round((1-o.price/o.regularPrice)*100) : null; }
 function upcoming(o){ if(!o.validFrom) return false; return new Date(o.validFrom+"T00:00:00") > new Date(); }
 function expired(o){ if(!o.validTo) return false; return new Date(o.validTo+"T23:59:59") < new Date(); }
@@ -573,13 +573,65 @@ function photoFor(o,big){ const k=packKind(o); const id=o.beerId||norm(o.beer); 
   else n = pul?"pulleken":weizen?"weizen":green?"flasche-gruen":(b&&b.s==="hell")?"pils":"flasche-braun";
   return "img/p/"+n+(big?"":"-sm")+".jpg"; }
 function packLabel(o){ return {crate:"Kasten",pack:"Pack",can:"Dose",bottle:"Flasche"}[packKind(o)]; }
+// ---------- Ort & echte Filialen (OpenStreetMap) ----------
+const HOME_DEFAULT={lat:52.5353,lon:10.8869}; // Parsau
+const CHAIN_RX=[
+ ["rewe-getraenke",/rewe.*getr[aä]nk/i],["edeka-getraenke",/edeka.*getr[aä]nk|getr[aä]nk.*edeka/i],
+ ["rewe",/^rewe\b|rewe city|rewe markt|^rewe$/i],["edeka",/edeka|e center|e-center/i],["kaufland",/kaufland/i],["marktkauf",/marktkauf/i],
+ ["famila",/famila/i],["globus",/globus/i],["lidl",/lidl/i],["aldi",/aldi/i],["penny",/penny/i],["netto",/netto/i],["norma",/norma/i],
+ ["np",/^np\b|np-markt|np markt/i],["combi",/combi/i],["nahkauf",/nahkauf/i],["metro",/^metro\b/i],
+ ["holab",/hol.?ab/i],["trinkgut",/trinkgut/i],["hoffmann",/getr[aä]nke.?hoffmann/i],["fristo",/fristo/i],["getraenkeland",/getr[aä]nkeland/i],
+ ["getraenkewelt",/getr[aä]nke.?welt/i],["getraenkequelle",/getr[aä]nke.?quelle/i],["logo",/^logo\b|logo getr/i],["huster",/huster/i],["trinkspare",/trink.?&?.?spare/i],["orterer",/orterer/i]];
+let stores=null, storesState="idle";
+function chainOf(tags){ const s=[tags.brand,tags.name,tags.operator].filter(Boolean).join(" "); for(const [id,rx] of CHAIN_RX) if(rx.test(s)) return id; return null; }
+function kmBetween(a,b,c,d){ const R=6371, x=(c-a)*Math.PI/180, y=(d-b)*Math.PI/180; const h=Math.sin(x/2)**2+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+function home(){ return (typeof S.lat==="number"&&typeof S.lon==="number")?{lat:S.lat,lon:S.lon}:HOME_DEFAULT; }
+async function geocode(q){
+  const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=de&accept-language=de&q="+encodeURIComponent(q));
+  const j=await r.json(); if(!j.length) throw new Error("nf"); return {lat:+(+j[0].lat).toFixed(4),lon:+(+j[0].lon).toFixed(4),label:j[0].display_name.split(",").slice(0,2).join(",").trim()};
+}
+async function reverseGeocode(lat,lon){
+  try{ const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&accept-language=de&lat=${lat}&lon=${lon}`); const j=await r.json();
+    const a=j.address||{}; return [a.postcode,a.village||a.town||a.city||a.suburb].filter(Boolean).join(" ")||"Mein Standort"; }catch(e){ return "Mein Standort"; }
+}
+async function loadStores(force){
+  if(window.claude) { storesState="off"; return; } // in Claude ist kein Kartendienst erlaubt
+  const h=home(), R=50, key=`bier.stores.${h.lat.toFixed(3)},${h.lon.toFixed(3)}`;
+  if(!force){ try{ const c=JSON.parse(localStorage.getItem(key)); if(c && Date.now()-c.t<7*864e5){ stores=c.s; storesState="ok"; afterStores(); return; } }catch(e){} }
+  storesState="loading"; renderStoreInfo();
+  const q=`[out:json][timeout:25];nwr["shop"~"^(supermarket|beverages|discount|wholesale|convenience|department_store)$"]["name"~"rewe|edeka|e.center|kaufland|marktkauf|famila|globus|lidl|aldi|penny|netto|norma|^np|combi|nahkauf|metro|hol.?ab|trinkgut|hoffmann|fristo|getr|logo|huster|spare|orterer",i](around:${R*1000},${h.lat},${h.lon});out center tags;`;
+  try{
+    const r=await fetch("https://overpass-api.de/api/interpreter",{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
+    const j=await r.json(); const list=[];
+    for(const e of j.elements||[]){ const t=e.tags||{}; const id=chainOf(t); if(!id) continue; const lat=e.lat??e.center?.lat, lon=e.lon??e.center?.lon; if(lat==null) continue;
+      const addr=[t["addr:street"]&&(t["addr:street"]+(t["addr:housenumber"]?" "+t["addr:housenumber"]:"")),t["addr:city"]].filter(Boolean).join(", ");
+      list.push({m:id,n:t.name||t.brand||marketName(id),lat:+lat.toFixed(5),lon:+lon.toFixed(5),a:addr,d:+kmBetween(h.lat,h.lon,lat,lon).toFixed(1)}); }
+    list.sort((a,b)=>a.d-b.d); stores=list; storesState="ok";
+    try{ localStorage.setItem(key,JSON.stringify({t:Date.now(),s:list})); }catch(e){}
+  }catch(e){ storesState="error"; }
+  afterStores();
+}
+function afterStores(){ renderStoreInfo(); renderRadius(); renderOffers(); renderMarkets(); }
+function nearestStore(mid){ if(!stores) return null; return stores.find(s=>s.m===mid && s.d<=(S.radiusKm||25))||null; }
+function inRadius(o){ if(storesState!=="ok"||!o.marketId) return true; return !!nearestStore(o.marketId); }
+function mapsLink(o){
+  const s=o.marketId&&nearestStore(o.marketId), name=o.market||marketName(o.marketId);
+  if(s) return `https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${encodeURIComponent(s.n)}&z=16`;
+  const h=home(); return `https://maps.apple.com/?q=${encodeURIComponent(name+" Supermarkt")}&sll=${h.lat},${h.lon}&z=12`;
+}
+function renderStoreInfo(){
+  const el=$("#storeInfo"); if(!el) return;
+  const n=stores?new Set(stores.filter(s=>s.d<=S.radiusKm).map(s=>s.m)).size:0, c=stores?stores.filter(s=>s.d<=S.radiusKm).length:0;
+  el.textContent = storesState==="loading" ? "Suche Märkte im Umkreis …" : storesState==="ok" ? `${c} Filialen von ${n} Ketten im Umkreis gefunden` : storesState==="error" ? "Märkte konnten nicht geladen werden – alle Angebote werden gezeigt" : storesState==="off" ? "Filialsuche nur in der Netlify-App" : "";
+}
+
 function offerCard(o){
   const b = o.beerId && beerById(o.beerId); const style = b ? b.s : (/alkoholfrei|0,0/i.test(o.beer)?"af":/weiß|weiss|weizen/i.test(o.beer)?"weizen":/hell/i.test(o.beer)?"hell":"pils");
   const d=discount(o); const mc=MKT_COLORS[o.marketId]||"#8E8E93";
   const meta=[o.size, o.pricePerLiter?eur(o.pricePerLiter)+"/l":""].filter(Boolean).join(" · ");
   const when = upcoming(o) ? `<span class="chipm up">ab ${esc(fmtDate(o.validFrom))}</span>` : (o.validTo?`<span class="chipm">bis ${esc(fmtDate(o.validTo))}</span>`:"");
   const inner=`<div class="pack"><img src="${photoFor(o)}" alt="" loading="lazy" decoding="async"><span>${packLabel(o)}</span></div><div class="mid"><div class="n">${esc(o.beer)}</div><div class="d">${esc(meta)}</div>
-    <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${o.store?" · "+esc(o.store):""}</span>${when}</div>
+    <span class="chipm"><span class="dot" style="background:${mc}"></span>${esc(o.market||marketName(o.marketId))}${(()=>{const s=o.marketId&&nearestStore(o.marketId); return s?" · "+String(s.d).replace(".",",")+" km":""})()}</span>${when}</div>
     <div class="price"><div class="p">${esc(eur(o.price)||o.priceText||"")}</div>${o.regularPrice?`<div class="o">${esc(eur(o.regularPrice))}</div>`:""}${d?`<div class="badge">−${d} %</div>`:""}</div>`;
   const k = offersDoc.items.indexOf(o);
   return `<button class="offer" data-k="${k}" style="width:100%;text-align:left">${inner.replace('</div>\n    <div class="price">', (bestSet.has(o)?'<br><span class="best">★ Bester Preis</span>':'')+'</div>\n    <div class="price">')}</button>`;
@@ -594,7 +646,7 @@ function renderDeal(){
   $("#dealN").textContent = d ? d.beer+"." : "Bald gibt’s Deals.";
   $("#dealP").textContent = d ? ("Jetzt "+eur(d.price)+(d.regularPrice?" statt "+eur(d.regularPrice):"")+". Bei "+(d.market||marketName(d.marketId))+".") : "Jeden Montag um 6:39 Uhr wird neu geprüft.";
   $("#dealMore").hidden=!d; $("#dealImg").src = d ? photoFor(d,true) : "img/p/kasten-braun.jpg"; const mp=$("#dealMap"); mp.hidden=!d;
-  if(d) mp.href="https://maps.apple.com/?q="+encodeURIComponent(d.market||marketName(d.marketId))+"&near="+encodeURIComponent(d.store||S.place||"Parsau");
+  if(d) mp.href=mapsLink(d);
   const mx=Math.max(0,...mine.map(o=>discount(o)||0));
   $("#stA").textContent = offersDoc&&offersDoc.items ? String(mine.length) : "–";
   $("#stB").textContent = mx ? "−"+mx+" %" : "–";
@@ -609,14 +661,14 @@ function computeBest(){
 function openDetail(o){
   const b=o.beerId&&beerById(o.beerId); const style=b?b.s:"pils"; const d=discount(o);
   const place=S.place||"Parsau"; const mname=o.market||marketName(o.marketId);
-  const maps="https://maps.apple.com/?q="+encodeURIComponent(mname)+"&near="+encodeURIComponent(o.store||place);
+  const maps=mapsLink(o); const ns=o.marketId&&nearestStore(o.marketId);
   const url = typeof o.url==="string" && o.url.startsWith("https://") ? o.url : null;
-  const rows=[["Markt",mname+(o.store?" · "+o.store:"")],["Gebinde",o.size||"–"],["Preis pro Liter",o.pricePerLiter?eur(o.pricePerLiter):(/20\s*×\s*0,5/.test(o.size||"")?eur(o.price/10):"–")],
+  const rows=[["Markt",mname],["Nächste Filiale", ns ? (ns.a||ns.n)+" · "+String(ns.d).replace(".",",")+" km" : (storesState==="ok"?"keine im Umkreis":"–")],["Gebinde",o.size||"–"],["Preis pro Liter",o.pricePerLiter?eur(o.pricePerLiter):(/20\s*×\s*0,5/.test(o.size||"")?eur(o.price/10):"–")],
     ["Gültig",(o.validFrom?fmtDate(o.validFrom)+" – ":"")+(o.validTo?fmtDate(o.validTo):"")],["Pfand","zzgl., je nach Gebinde"]];
   $("#detailBody").innerHTML=`<div class="packbig"><img src="${photoFor(o,true)}" alt=""><span>${packLabel(o)}</span></div><div class="dhead" style="justify-content:center;text-align:center"><div><div class="n">${esc(o.beer)}</div><div class="d">${esc(b?b.o:"")}</div></div></div>
     <div class="bigp">${esc(eur(o.price))}</div><div class="o">${o.regularPrice?`statt <s>${esc(eur(o.regularPrice))}</s>`:""}${d?` · <b style="color:var(--red)">−${d} %</b>`:""}${upcoming(o)?" · startet bald":""}</div>
     <div class="kv">${rows.map(([a,v])=>`<div class="row"><span style="color:var(--label2)">${esc(a)}</span><span>${esc(v)}</span></div>`).join("")}</div>
-    <a class="btn" href="${esc(maps)}" target="_blank" rel="noopener" style="text-decoration:none">In Karten öffnen</a>
+    <a class="btn" href="${esc(ns?`https://maps.apple.com/?daddr=${ns.lat},${ns.lon}&q=${encodeURIComponent(ns.n)}&dirflg=d`:maps)}" target="_blank" rel="noopener" style="text-decoration:none">${ns?"Route zur Filiale":"In Karten suchen"}</a>
     ${url?`<a class="btn ghost" href="${esc(url)}" target="_blank" rel="noopener" style="text-decoration:none;margin-top:8px">Prospekt ansehen</a>`:""}`;
   $("#scrim").classList.add("on"); $("#detail").classList.add("on"); haptic();
 }
@@ -685,7 +737,11 @@ function renderRadius(){
   const r=S.radiusKm; $("#radius").value=r; $("#radius").style.setProperty("--p",((r-1)/49*100)+"%");
   $("#kmLabel").textContent=r+" km"; $("#kmInline").textContent=r+" km";
   const pct=20+ (r/50)*80; const f=$("#fillc"); f.style.width=pct+"%"; f.style.height=pct+"%";
-  $("#pins").innerHTML=PIN_POS.map(([x,y],i)=>{ const d=Math.hypot(x-50,y-50)/50*100; return `<span class="pin" style="left:${x}%;top:${y}%;opacity:${d<=pct?1:.2}"></span>`;}).join("");
+  if(stores&&stores.length){ const h=home(), Rk=50; // Radar zeigt 50 km
+    $("#pins").innerHTML=stores.slice(0,120).map(s=>{ const dx=(s.lon-h.lon)*71.5, dy=(s.lat-h.lat)*111.2; const x=50+dx/Rk*50, y=50-dy/Rk*50; if(x<2||x>98||y<2||y>98) return "";
+      return `<span class="pin" title="${esc(s.n)}" style="left:${x}%;top:${y}%;opacity:${s.d<=r?1:.22}"></span>`; }).join(""); }
+  else $("#pins").innerHTML=PIN_POS.map(([x,y],i)=>{ const d=Math.hypot(x-50,y-50)/50*100; return `<span class="pin" style="left:${x}%;top:${y}%;opacity:${d<=pct?1:.2}"></span>`;}).join("");
+  renderStoreInfo();
   if(document.activeElement!==$("#place")) $("#place").value=S.place;
   $("#popupSw").classList.toggle("on",S.popup);
 }
@@ -734,11 +790,17 @@ $("#marketLists").addEventListener("click",e=>{
   if(a){ const ids=MARKETS[a.dataset.mall].map(m=>m[0]); const allOn=ids.every(i=>S.markets.includes(i));
     S.markets = allOn ? S.markets.filter(x=>!ids.includes(x)) : [...new Set([...S.markets,...ids])]; save(); renderMarkets(); renderOffers(); }
 });
-$("#radius").addEventListener("input",e=>{ S.radiusKm=+e.target.value; renderRadius(); renderDeal(); save(); });
-$("#place").addEventListener("change",e=>{ S.place=e.target.value.trim()||DEFAULTS.place; S.lat=S.lon=null; save(); toast("📍 "+S.place); });
+$("#radius").addEventListener("input",e=>{ S.radiusKm=+e.target.value; renderRadius(); renderDeal(); save(); clearTimeout(radT); radT=setTimeout(()=>{ if(stores) afterStores(); },250); });
+$("#place").addEventListener("change",async e=>{ const q=e.target.value.trim()||DEFAULTS.place;
+  if(window.claude){ S.place=q; save(); toast("📍 "+q); return; }
+  toast("📍 Suche "+q+" …");
+  try{ const g=await geocode(q); S.place=q; S.lat=g.lat; S.lon=g.lon; save(); toast("📍 "+g.label); loadStores(true); }
+  catch(err){ toast("Ort nicht gefunden – bitte PLZ prüfen"); e.target.value=S.place; } });
+let radT=null;
 $("#geoBtn").addEventListener("click",()=>{
   if(!navigator.geolocation){ toast("Standort nicht verfügbar"); return; }
-  navigator.geolocation.getCurrentPosition(p=>{ S.lat=+p.coords.latitude.toFixed(3); S.lon=+p.coords.longitude.toFixed(3); S.place="Mein Standort ("+S.lat+", "+S.lon+")"; save(); renderRadius(); toast("📍 Standort übernommen"); },
+  navigator.geolocation.getCurrentPosition(p=>{ S.lat=+p.coords.latitude.toFixed(4); S.lon=+p.coords.longitude.toFixed(4); S.place="Mein Standort"; save(); renderRadius(); toast("📍 Standort übernommen");
+    reverseGeocode(S.lat,S.lon).then(n=>{ S.place=n; save(); renderRadius(); }); loadStores(true); },
     ()=>toast("Bitte PLZ oder Ort eintippen"),{timeout:8000});
 });
 $("#popupRow").addEventListener("click",()=>{ S.popup=!S.popup; save(); renderRadius(); haptic(); });
@@ -794,6 +856,7 @@ $("#refresh").addEventListener("click",()=>{ haptic(); if(window.claude) toast("
 if(!window.claude){
   setSaveState("Auf diesem iPhone gespeichert.");
   loadStatic();
+  (async()=>{ if(typeof S.lat!=="number"){ try{ const g=await geocode(S.place||DEFAULTS.place); S.lat=g.lat; S.lon=g.lon; save(); }catch(e){} } loadStores(); })();
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(r=>{ renderNotif(); try{ r.update(); }catch(e){} }).catch(()=>{});
   let reloaded=false; const hadCtrl=!!(navigator.serviceWorker&&navigator.serviceWorker.controller); if("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(reloaded||!hadCtrl) return; reloaded=true; location.reload(); });
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") loadStatic(); });
